@@ -52,31 +52,29 @@ class NottaiUpdater : Plugin() {
         release = null
         val installed = context.packageManager.getPackageInfo(context.packageName, 0)
         val result = JSObject()
-        val request = connection("https://api.github.com/repos/$repo/releases/latest")
+        val request = connection("https://new-nottai.web.app/android-version.json")
+        request.instanceFollowRedirects = false
+        request.setRequestProperty("Accept", "application/json")
         val data = try {
-            if (request.responseCode == 404) return@runTask result
-            require(request.responseCode == 200) { "GitHub indisponível. Tente novamente mais tarde." }
+            require(request.responseCode == 200 && request.contentType?.startsWith("application/json") == true) {
+                "Não foi possível consultar a versão no Firebase. Tente novamente mais tarde."
+            }
             JSONObject(request.inputStream.bufferedReader().use { it.readText() })
         } finally {
             request.disconnect()
         }
-        if (data.optBoolean("draft") || data.optBoolean("prerelease")) return@runTask result
-        val assets = data.getJSONArray("assets")
-        val pattern = Regex("Nottai-([0-9]+)[.]apk", RegexOption.IGNORE_CASE)
-        val asset = (0 until assets.length()).map { assets.getJSONObject(it) }
-            .singleOrNull { pattern.matches(it.getString("name")) }
-        require(asset != null) { "A versão publicada não tem um APK compatível." }
-        val code = pattern.matchEntire(asset.getString("name"))!!.groupValues[1].toLong()
-        if (code <= PackageInfoCompat.getLongVersionCode(installed)) return@runTask result
-        val url = asset.getString("browser_download_url")
-        val digest = asset.optString("digest")
-        val size = asset.getLong("size")
-        require(url.startsWith("https://github.com/$repo/releases/download/") &&
-            digest.matches(Regex("sha256:[a-f0-9]{64}")) && size in 1L..268435456L) {
+        val code = data.optLong("versionCode", -1)
+        val version = data.optString("versionName")
+        val digest = data.optString("sha256")
+        val size = data.optLong("size", -1)
+        require(code in 1L..2100000000L && version.matches(Regex("[0-9]+[.][0-9]+[.][0-9]+")) &&
+            digest.matches(Regex("[a-f0-9]{64}")) && size in 1L..268435456L) {
             "Não foi possível validar o arquivo publicado."
         }
-        release = Release(code, url, digest.removePrefix("sha256:"), size)
-        result.put("version", data.getString("tag_name"))
+        if (code <= PackageInfoCompat.getLongVersionCode(installed)) return@runTask result
+        val url = "https://github.com/$repo/releases/download/v$version/Nottai-$code.apk"
+        release = Release(code, url, digest, size)
+        result.put("version", "v$version")
         result.put("size", size)
         result
     }

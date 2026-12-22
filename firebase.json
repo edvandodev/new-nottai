@@ -1,6 +1,14 @@
 {
   "hosting": {
     "public": "dist",
+    "headers": [
+      {
+        "source": "/android-version.json",
+        "headers": [
+          { "key": "Cache-Control", "value": "no-store" }
+        ]
+      }
+    ],
     "ignore": [
       "firebase.json",
       "**/.*",
