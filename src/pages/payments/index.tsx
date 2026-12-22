@@ -4,7 +4,6 @@ import type { Client, Payment, Sale } from '@/types'
 import { StatCard } from '@/components/payments/StatCard'
 import { FilterChips } from '@/components/payments/FilterChips'
 import { PaymentRow } from '@/components/payments/PaymentRow'
-import { IconButton } from '@/components/common/IconButton'
 import '../../styles/theme-flat.css'
 
 const parseDate = (
@@ -102,7 +101,6 @@ export function PaymentsPage({
   const [receivedMode, setReceivedMode] = useState<'month' | 'total'>('month')
   const [showPaymentPicker, setShowPaymentPicker] = useState(false)
   const [expandedPaymentId, setExpandedPaymentId] = useState<string | null>(null)
-  const [showFloatingHeader, setShowFloatingHeader] = useState(false)
 
   const paymentCandidates = useMemo(
     () =>
@@ -118,14 +116,6 @@ export function PaymentsPage({
     }
   }, [paymentCandidates.length])
 
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowFloatingHeader(window.scrollY > 20)
-    }
-    handleScroll()
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
 
   const currencyFormatter = useMemo(
     () => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }),
@@ -257,61 +247,13 @@ export function PaymentsPage({
   }
 
   return (
-    <div
-      data-theme='flat-lime'
-      className='min-h-full'
-      style={{
-        background: 'var(--bg)',
-        color: 'var(--text)',
-        paddingTop: 'calc(14px + env(safe-area-inset-top, 0px))',
-        paddingBottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
-        paddingLeft: 16,
-        paddingRight: 16
-      }}
-    >
-      {showFloatingHeader && (
-        <div
-          className='fixed top-0 left-0 right-0 z-30 flex items-center pointer-events-none'
-          style={{
-            paddingTop: 'calc(10px + env(safe-area-inset-top, 0px))',
-            paddingBottom: 10,
-            paddingLeft: 16,
-            paddingRight: 16,
-            background:
-              'linear-gradient(180deg, rgba(239, 239, 237, 0.98) 0%, rgba(239, 239, 237, 0.7) 45%, rgba(239, 239, 237, 0) 100%)',
-            backdropFilter: 'blur(10px)',
-            WebkitBackdropFilter: 'blur(10px)'
-          }}
-        >
-          <h2 className='text-[24px] font-semibold leading-none' style={{ color: 'var(--text)' }}>
-            Pagamentos
-          </h2>
-        </div>
-      )}
-
-      <div className='mt-6 flex items-start justify-between gap-4 mb-4'>
-        <div>
-          <h1 className='text-[28px] font-semibold leading-none'>Pagamentos</h1>
-          <p className='mt-2 text-xs' style={{ color: 'var(--muted)' }}>
-            {payments.length} {payments.length === 1 ? 'registro' : 'registros'}
-          </p>
-        </div>
-        <IconButton
-          aria-label='Novo pagamento'
-          onClick={handleAddPayment}
-          disabled={paymentCandidates.length === 0}
-          icon={<Plus size={16} />}
-          className='h-9 w-9 mt-1'
-          style={{
-            backgroundColor: 'var(--accent)',
-            color: 'var(--accent-ink)',
-            boxShadow: '0 8px 20px -14px var(--shadow)',
-            width: 38,
-            height: 38
-          }}
-        />
+    <div>
+      <div className="section-heading mb-4">
+        <span>{payments.length} {payments.length === 1 ? 'registro' : 'registros'}</span>
+        <button className="primary-action disabled:opacity-40" disabled={!paymentCandidates.length} onClick={handleAddPayment}>
+          <Plus size={16}/> Novo pagamento
+        </button>
       </div>
-
       <div className='grid grid-cols-2 gap-3 mb-4'>
         <StatCard
           label='Recebido'

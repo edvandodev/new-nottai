@@ -40,6 +40,7 @@ import { CustomerNotePreviewPage } from './pages/clients/CustomerNotePreviewPage
 import { ReportsPage } from './pages/reports'
 import { ReproductionPage } from './pages/reproduction'
 import { SettingsPage } from './pages/settings'
+import { Finance } from './pages/payments/Finance'
 import { PaymentsPage } from './pages/payments'
 import { AuthPage } from './pages/auth'
 import { NewClientPage } from './NewClientPage'
@@ -536,6 +537,8 @@ function App() {
     const register = async () => {
       if (!CapacitorApp?.addListener) return
       backHandler = await CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+        const editor = document.querySelector<HTMLDialogElement>('dialog.expense-editor[open]')
+        if (editor) return editor.close()
         if (isNoteViewerOpen) {
           closeNoteViewer()
           return
@@ -1182,6 +1185,7 @@ function App() {
         )
       case 'PAYMENTS':
         return (
+          user && <React.Fragment key={user.uid}><Finance uid={user.uid}>
           <PaymentsPage
             payments={payments}
             sales={sales}
@@ -1191,6 +1195,7 @@ function App() {
             onDeletePayment={setPaymentToDeleteId}
             onPayDebt={handlePayDebt}
           />
+          </Finance></React.Fragment>
         )
       default:
         return null
@@ -1208,7 +1213,7 @@ function App() {
       case 'SETTINGS':
         return 'Ajustes'
       case 'PAYMENTS':
-        return 'HistÃ³rico'
+        return 'Financeiro'
       default:
         return ''
     }
@@ -1270,7 +1275,7 @@ function App() {
             className='mb-1 transition-transform group-active:scale-90'
           />
           <span className='text-[10px] font-medium tracking-wide'>
-            Pagamentos
+            Financeiro
           </span>
         </button>
 

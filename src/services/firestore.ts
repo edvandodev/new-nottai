@@ -170,6 +170,7 @@ export const firestoreService = {
         firestoreService.deleteCollectionDocuments(`${base}/clients`),
         firestoreService.deleteCollectionDocuments(`${base}/sales`),
         firestoreService.deleteCollectionDocuments(`${base}/payments`),
+        firestoreService.deleteCollectionDocuments(`${base}/expenses`),
         firestoreService.deleteCollectionDocuments(`${base}/settings`),
         firestoreService.deleteCollectionDocuments(`${base}/meta`)
       ])
