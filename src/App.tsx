@@ -131,10 +131,11 @@ function App() {
 
   // Navigation State
   const inProfile = location.pathname.startsWith('/reproducao/')
-  const [tab, selectTab] = useState<TabState>(inProfile ? 'REPRODUCTION' : 'CLIENTS')
+  const openExpenses = location.pathname === '/' && new URLSearchParams(location.search).get('aba') === 'gastos'
+  const [tab, selectTab] = useState<TabState>(inProfile ? 'REPRODUCTION' : openExpenses ? 'PAYMENTS' : 'CLIENTS')
   const activeTab = inProfile ? 'REPRODUCTION' : tab
   const setActiveTab = (next: TabState) => {
-    if (inProfile) navigate('/', {replace: true})
+    if (inProfile || openExpenses) navigate('/', {replace: true})
     selectTab(next)
     window.scrollTo(0, 0)
   }
