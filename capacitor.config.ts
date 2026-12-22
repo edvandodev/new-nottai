@@ -9,6 +9,7 @@ const config: CapacitorConfig = {
     loggingBehavior: 'debug'
   },
   plugins: {
+    SystemBars: { insetsHandling: 'disable', style: 'LIGHT' },
     FirebaseAuthentication: {
       skipNativeAuth: false,
       providers: []

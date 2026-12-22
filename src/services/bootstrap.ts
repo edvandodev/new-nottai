@@ -24,7 +24,11 @@ export async function ensureUserInitialized(
     const deviceId = getDeviceId()
 
     const profileRef = PROFILE_PATH(uid)
-    const existingProfile = await firestoreService.getDoc<any>(profileRef)
+    const priceRef = PRICE_SETTINGS_PATH(uid)
+    const [existingProfile, existingPrice] = await Promise.all([
+      firestoreService.getDoc<any>(profileRef),
+      firestoreService.getDoc<PriceSettings>(priceRef)
+    ])
     if (!existingProfile) {
       await firestoreService.setDoc(profileRef, {
         schemaVersion: 2,
@@ -38,7 +42,7 @@ export async function ensureUserInitialized(
         isAnonymous: !!opts.isAnonymous
       })
     } else {
-      await firestoreService.updateDoc(profileRef, {
+      void firestoreService.updateDoc(profileRef, {
         lastLoginAt: now,
         updatedAt: now,
         updatedBy: uid,
@@ -51,11 +55,9 @@ export async function ensureUserInitialized(
               role: existingProfile.role ?? 'user'
             }
           : {})
-      })
+      }).catch(error => console.warn('Falha ao registrar último acesso', error))
     }
 
-    const priceRef = PRICE_SETTINGS_PATH(uid)
-    const existingPrice = await firestoreService.getDoc<PriceSettings>(priceRef)
     if (!existingPrice) {
       await firestoreService.setDoc(priceRef, DEFAULT_PRICE_SETTINGS)
     }

@@ -1,6 +1,6 @@
 import type { Client, Payment, Sale } from '@/types'
 import type { ReceiptFileRef } from './pdfGenerator'
-import { generateNotaPdf, type NotePdfInput } from './pdfGenerator'
+import type { NotePdfInput } from './pdfGenerator'
 
 export type PeriodPreset = 'all' | 'today' | '7d' | '30d' | 'month' | 'custom'
 
@@ -160,6 +160,7 @@ export const generateCustomerNotePdf = async (
     pricePerLiter: options.pricePerLiter
   }
 
+  const { generateNotaPdf } = await import('./pdfGenerator')
   return generateNotaPdf(payload)
 }
 

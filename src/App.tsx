@@ -26,9 +26,10 @@ import {
   ConfirmModal,
   SuccessReceiptModal
 } from './components/Modals'
-import { createReceiptFile } from './services/pdfGenerator'
 import type { ReceiptFileRef } from './services/pdfGenerator'
-import { ReceiptViewer } from './components/receipt/ReceiptViewer'
+const ReceiptViewer = React.lazy(async () => ({
+  default: (await import('./components/receipt/ReceiptViewer')).ReceiptViewer
+}))
 import { BarChart3, Milk, Settings as SettingsIcon, Users } from 'lucide-react'
 import { PendingQueueModal } from './components/PendingQueueModal'
 import { optimisticStore } from './services/optimisticStore'
@@ -292,24 +293,23 @@ function App() {
 
     let cancelled = false
 
+    const cleanupAuto = pendingQueue.startAutoProcessor()
     const run = async () => {
       setDataReady(false)
       setDataError(null)
       firestoreService.setUser(user.uid)
-      const cleanupAuto = pendingQueue.startAutoProcessor()
       pendingQueue.processNow().catch(() => {})
 
       try {
         if (typeof navigator !== 'undefined' && navigator.onLine === false) {
           setDataReady(true)
-          return cleanupAuto
+          return
         }
         await ensureUserInitialized(user.uid, {
           isAnonymous: user.isAnonymous,
           displayName: user.displayName || (user.isAnonymous ? 'Teste' : null)
         })
         if (!cancelled) setDataReady(true)
-        return cleanupAuto
       } catch (error) {
         console.error('Falha ao preparar conta', error)
         if (!cancelled) {
@@ -317,18 +317,14 @@ function App() {
             'N\u00e3o foi poss\u00edvel preparar sua conta. Verifique sua internet e tente novamente.'
           )
         }
-        return cleanupAuto
       }
     }
 
-    let cleanup: (() => void) | void
-    run().then((c) => {
-      cleanup = c
-    })
+    void run()
 
     return () => {
       cancelled = true
-      if (cleanup) cleanup()
+      cleanupAuto()
     }
   }, [authReady, user, retryTick])
 
@@ -473,7 +469,7 @@ function App() {
 
   // Firestore Listeners
   useEffect(() => {
-    if (!authReady || !user || !dataReady) return
+    if (!authReady || !user) return
 
     let cancelled = false
     const unsubscribers = [
@@ -517,20 +513,11 @@ function App() {
       })
     ]
 
-    ;(async () => {
-      try {
-        const initial = await firestoreService.getPriceSettings()
-        if (!cancelled && initial) setPriceSettings(initial)
-      } catch (error) {
-        console.error('Falha ao buscar configuracoes de preco', error)
-      }
-    })()
-
     return () => {
       cancelled = true
       unsubscribers.forEach((unsub) => unsub())
     }
-  }, [authReady, user, dataReady])
+  }, [authReady, user, retryTick])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -900,6 +887,7 @@ function App() {
 
     try {
       revokePdfObjectUrl(receiptUrl)
+      const { createReceiptFile } = await import('./services/pdfGenerator')
       const file = await createReceiptFile(info.clientName, info.amount, info.sales, info.date)
       const blob = await resolvePdfBlob(file)
       if (!blob) {
@@ -1465,6 +1453,9 @@ function App() {
         isDanger
       />
 
+      {(isReceiptViewerOpen || isNoteViewerOpen) && <React.Suspense fallback={
+        <div className="fixed inset-0 z-50 grid place-items-center bg-white">Abrindo PDF…</div>
+      }>
       <ReceiptViewer
         open={isReceiptViewerOpen}
         pdfUrl={receiptUrl}
@@ -1479,6 +1470,7 @@ function App() {
         title='Nota de pagamento'
         documentLabel='nota'
       />
+      </React.Suspense>}
       <PendingQueueModal
         open={isPendingModalOpen}
         onClose={() => setIsPendingModalOpen(false)}

@@ -44,8 +44,12 @@ button:disabled {cursor:default}
   --ink-panel: radial-gradient(ellipse at 100% 0%,#53604a,transparent 68%),linear-gradient(125deg,#30332e,#171916);
 }
 .app-nav {
-  left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));
-  width:min(520px,calc(100% - 16px));border-radius:36px;padding:5px;background:#fff;
+  inset:auto 0 0;
+  padding:10px 8px calc(10px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(transparent,var(--bg) 10px);
+}
+.app-nav>div {
+  max-width:520px;border-radius:36px;padding:5px;background:#fff;
   box-shadow:0 5px 24px #181a141a,0 1px 4px #181a140a
 }
 .app-nav button {border-radius:32px;height:58px}
