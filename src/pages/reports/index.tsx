@@ -171,6 +171,8 @@ export function ReportsPage({sales, payments}: ReportsPageProps) {
 
 
   const months = useMemo(()=>getMonthlyTotals(mergedSales,year), [mergedSales,year])
+  const annualLiters = months.reduce((sum, entry) => sum + entry.totalLiters, 0)
+  const annualValue = months.reduce((sum, entry) => sum + entry.totalValue, 0)
   const current = months[month]
   const previous = month ? months[month-1] : getMonthlyTotals(mergedSales,year-1)[11]
   const days = new Date(year,month+1,0).getDate()
@@ -231,6 +233,13 @@ export function ReportsPage({sales, payments}: ReportsPageProps) {
         return weekly ? <div key={row.label}>{values}</div> :
           <button key={row.label} aria-current={month===i} onClick={()=>{select(year,i);window.scrollTo(0,0)}}>{values}</button>
       }) : <p className="empty-note">Nenhuma venda neste período.</p>}
+      {!weekly && (
+        <footer className="annual-total">
+          <strong>Total de {year}</strong>
+          <span>{liters(annualLiters)}</span>
+          <b>{currency(annualValue)}</b>
+        </footer>
+      )}
     </section>
   </div>
 }

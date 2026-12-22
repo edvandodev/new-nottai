@@ -35,6 +35,13 @@
 .sales-list>button,.sales-list>div {display:grid;width:100%;align-items:center;text-align:right;grid-template-columns:1fr .85fr 1.3fr;gap:4px;padding:16px 12px;font-size:13px;overflow-wrap:anywhere}
 .sales-list strong {text-align:left}
 .sales-list span {color:var(--muted)}
+.annual-total {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:18px 12px;background:var(--lime-panel);font-size:14px;
+}
+.annual-total span {color:inherit;font-weight:600}
+.annual-total b {margin-left:auto}
+@media(max-width:420px){.annual-total strong{width:100%}.annual-total b{font-size:16px}}
 .sales-list>*+* {border-top:1px solid var(--border)}
 .sales-list [aria-current=true] {background:#e3f4eb;color:var(--accent)}
 @media(max-width:365px){.report-totals section{padding:12px 8px}.reports h3{gap:3px}.sales-list>button,.sales-list>div{font-size:12px}}
