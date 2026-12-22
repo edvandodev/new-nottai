@@ -66,7 +66,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
         paddingBottom: 'env(safe-area-inset-bottom, 0px)'
       }}
     >
-      <div className='h-full flex flex-col' style={{ color: '#0b1018' }}>
+      <div className='h-full flex flex-col' style={{ color: 'var(--surface)' }}>
         <header
           className='flex items-center justify-between px-4 h-14 border-b shrink-0'
           style={{
@@ -81,7 +81,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
             aria-label='Voltar'
             style={{
               background: 'rgba(0,0,0,0.04)',
-              color: '#0b1018'
+              color: 'var(--surface)'
             }}
           >
             <ArrowLeft size={20} />
@@ -94,7 +94,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
             aria-label='Compartilhar'
             style={{
               background: 'rgba(0,0,0,0.04)',
-              color: '#0b1018'
+              color: 'var(--surface)'
             }}
           >
             <ShareIcon size={18} />

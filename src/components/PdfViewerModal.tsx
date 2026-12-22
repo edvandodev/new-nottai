@@ -70,7 +70,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({ open, onClose, f
               path: file.path,
               directory: file.directory
             })
-            data = decodeBase64ToUint8(res.data)
+            data = typeof res.data === 'string' ? decodeBase64ToUint8(res.data) : new Uint8Array(await res.data.arrayBuffer())
           } else {
             const res = await fetch(file.uri)
             const buf = await res.arrayBuffer()
@@ -170,7 +170,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({ open, onClose, f
       data-theme='flat-lime'
       className='fixed inset-0 z-50 flex items-center justify-center p-4'
       style={{
-        background: 'rgba(11, 15, 20, 0.72)',
+        background: 'rgba(23, 54, 44, 0.38)',
         backdropFilter: 'blur(10px)',
         WebkitBackdropFilter: 'blur(10px)'
       }}

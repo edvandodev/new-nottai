@@ -278,7 +278,7 @@ export function PaymentsPage({
             paddingLeft: 16,
             paddingRight: 16,
             background:
-              'linear-gradient(180deg, rgba(11, 15, 20, 0.98) 0%, rgba(11, 15, 20, 0.7) 45%, rgba(11, 15, 20, 0) 100%)',
+              'linear-gradient(180deg, rgba(239, 239, 237, 0.98) 0%, rgba(239, 239, 237, 0.7) 45%, rgba(239, 239, 237, 0) 100%)',
             backdropFilter: 'blur(10px)',
             WebkitBackdropFilter: 'blur(10px)'
           }}
@@ -327,15 +327,15 @@ export function PaymentsPage({
               }
               className='h-7 w-7 rounded-full flex items-center justify-center border'
               style={{
-                background: 'rgba(34, 197, 94, 0.18)',
-                borderColor: 'rgba(34, 197, 94, 0.45)',
-                color: '#4ade80'
+                background: '#ffffff26',
+                borderColor: 'transparent',
+                color: 'white'
               }}
               aria-label={
                 receivedMode === 'month' ? 'Mostrar total geral' : 'Mostrar total mensal'
               }
             >
-              <CheckCircle size={12} />
+              <CheckCircle size={16} />
             </button>
           }
         />
@@ -353,8 +353,8 @@ export function PaymentsPage({
             <div
               className='h-7 w-7 rounded-full flex items-center justify-center border'
               style={{
-                background: 'rgba(184, 255, 44, 0.18)',
-                borderColor: 'rgba(184, 255, 44, 0.45)',
+                background: 'rgba(124, 205, 42, 0.18)',
+                borderColor: 'rgba(124, 205, 42, 0.45)',
                 color: 'var(--accent)'
               }}
               aria-hidden='true'
@@ -505,8 +505,8 @@ export function PaymentsPage({
           className='rounded-[22px] border overflow-hidden pb-1'
           style={{
             background:
-              'linear-gradient(180deg, rgba(18, 24, 33, 0.96) 0%, rgba(14, 19, 26, 0.92) 100%)',
-            borderColor: 'rgba(30, 42, 56, 0.9)',
+              'linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.92) 100%)',
+            borderColor: 'rgba(211, 226, 217, 0.9)',
             boxShadow: '0 18px 36px -28px rgba(0, 0, 0, 0.7)'
           }}
         >

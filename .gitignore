@@ -12,6 +12,11 @@
 /android/app/capacitor.build.gradle
 
 # Logs
+/.firebase/
+firebase-debug*.log
+*.jks
+*.keystore
+.env.local
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

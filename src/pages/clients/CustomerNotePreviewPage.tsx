@@ -169,16 +169,16 @@ export const CustomerNotePreviewPage: React.FC<CustomerNotePreviewPageProps> = (
   return (
     <div
       data-theme='flat-lime'
-      className='fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xl overflow-y-auto'
+      className='fixed inset-0 z-50 bg-white/80 backdrop-blur-xl overflow-y-auto'
     >
       <div
         className='max-w-xl mx-auto min-h-screen pb-24'
-        style={{ background: 'linear-gradient(180deg, rgba(12,16,23,0.96), rgba(10,12,18,0.92))' }}
+        style={{ background: 'var(--bg)' }}
       >
         <header
           className='sticky top-0 z-50 backdrop-blur-xl'
           style={{
-            background: 'rgba(11, 15, 20, 0.7)',
+            background: 'rgba(239, 239, 237, 0.7)',
             borderBottom: '1px solid var(--border)'
           }}
         >
@@ -273,7 +273,7 @@ export const CustomerNotePreviewPage: React.FC<CustomerNotePreviewPageProps> = (
           >
             <div
               className='absolute -top-6 -right-10 w-32 h-32 rounded-full blur-3xl'
-              style={{ background: 'rgba(184, 255, 44, 0.18)' }}
+              style={{ background: 'rgba(124, 205, 42, 0.18)' }}
             />
             <div className='flex items-start justify-between gap-3 relative z-10'>
               <div>
@@ -311,11 +311,11 @@ export const CustomerNotePreviewPage: React.FC<CustomerNotePreviewPageProps> = (
             <button
               type='button'
               onClick={() => setIncludeDetails((v) => !v)}
-              className={`w-12 h-7 rounded-full p-1 transition-all ${includeDetails ? 'bg-lime-400' : 'bg-slate-700'}`}
+              className={`w-12 h-7 rounded-full p-1 transition-all ${includeDetails ? 'bg-lime-400' : 'bg-white'}`}
               aria-pressed={includeDetails}
             >
               <div
-                className={`h-5 w-5 rounded-full bg-slate-900 shadow-sm transition-transform ${
+                className={`h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${
                   includeDetails ? 'translate-x-5' : ''
                 }`}
               />
@@ -330,7 +330,7 @@ export const CustomerNotePreviewPage: React.FC<CustomerNotePreviewPageProps> = (
         <div
           className='fixed bottom-0 left-0 right-0 z-50 px-4 pb-6 pt-3'
           style={{
-            background: 'linear-gradient(180deg, transparent, rgba(9, 12, 18, 0.95))'
+            background: 'linear-gradient(180deg, transparent, rgba(239, 239, 237, 0.95))'
           }}
         >
           <div className='max-w-xl mx-auto flex gap-3'>

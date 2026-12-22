@@ -1,3 +1,6 @@
+import { useLocation, useNavigate, useMatch } from 'react-router-dom'
+import { ChevronLeft, ZoomIn, ZoomOut, Trash2, ArrowLeft, ChevronRight, Images, SlidersHorizontal } from 'lucide-react'
+import './herd.css'
 import React, { useMemo, useState } from 'react'
 import {
   CalendarDays,
@@ -15,7 +18,7 @@ import cowIcon from '../../../assets/icon/icon-vaca.svg'
 
 import type { CalvingEvent, CalvingSex, Cow } from '@/types'
 import { Modal } from '@/components/Modal'
-import { StatCard } from '@/components/payments/StatCard'
+
 import { offlineWrites } from '@/services/offlineWrites'
 import { formatTimeSince } from '@/utils/time'
 import '../../styles/theme-flat.css'
@@ -25,19 +28,7 @@ type ReproductionPageProps = {
   calvings: CalvingEvent[]
 }
 
-const cowCardColors = {
-  accent: '#b9ff45',
-  background: 'rgba(185, 255, 69, 0.12)',
-  border: 'rgba(185, 255, 69, 0.32)'
-}
-
-const birthsCardColors = {
-  accent: '#35e6b5',
-  background: 'rgba(53, 230, 181, 0.12)',
-  border: 'rgba(53, 230, 181, 0.32)'
-}
-
-const iconColor = '#94a3b8'
+const iconColor = 'var(--accent)'
 
 const MaskIcon = ({
   src,
@@ -210,209 +201,31 @@ const preparePhotoFromFile = async (file: File): Promise<string> => {
 const sexLabel = (sex: CalvingSex) => (sex === 'MACHO' ? 'Macho' : 'Fêmea')
 
 
-const dividerColor = '#1e2a38'
+const countLabel = (n: number) => n === 1 ? '1 parto' : n + ' partos'
 
-const InfoChip = ({
-  label,
-  tone = 'muted'
-}: {
-  label: string
-  tone?: 'muted' | 'accent'
-}) => (
-  <span
-    className='inline-flex items-center rounded-full border px-3 py-1 text-xs font-semibold leading-none'
-    style={
-      tone === 'accent'
-        ? {
-            background: 'rgba(149, 193, 31, 0.16)',
-            borderColor: 'rgba(149, 193, 31, 0.4)',
-            color: 'var(--text)'
-          }
-        : { background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--muted)' }
-    }
-  >
-    {label}
-  </span>
-)
-
-const CowHeader = ({ name, subtitle }: { name: string; subtitle?: string }) => (
-  <div className='flex flex-col gap-1 text-left'>
-    <div className='text-2xl font-semibold leading-tight' style={{ color: 'var(--text)' }}>
-      {`Partos \u2014 ${name}`}
-    </div>
-    {subtitle ? (
-      <div className='text-sm' style={{ color: 'var(--muted)' }}>
-        {subtitle}
-      </div>
-    ) : null}
-  </div>
-)
-
-const CowIdentityStrip = ({
-  cow,
-  idLabel,
-  breed,
-  status,
-  isEditingName,
-  nameDraft,
-  onNameChange,
-  onSaveName,
-  onCancelEdit,
-  canSaveName,
-  savingName,
-  onAvatarClick
-}: {
-  cow: Cow
-  idLabel?: string | null
-  breed?: string | null
-  status?: string | null
-  isEditingName: boolean
-  nameDraft: string
-  onNameChange: (value: string) => void
-  onSaveName: () => void
-  onCancelEdit: () => void
-  canSaveName: boolean
-  savingName: boolean
-  onAvatarClick?: () => void
-}) => {
-  const initial = (cow.name || '?').trim().charAt(0).toUpperCase() || '?'
-
-  return (
-    <div
-      className='rounded-2xl border p-3 flex items-center gap-3'
-      style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-    >
-      <button
-        type='button'
-        onClick={onAvatarClick}
-        className='h-12 w-12 rounded-full border flex items-center justify-center overflow-hidden'
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
-      >
-        {cow.photoDataUrl ? (
-          <img src={cow.photoDataUrl} alt={cow.name} className='h-full w-full object-cover' />
-        ) : (
-          <span className='text-lg font-semibold'>{initial}</span>
-        )}
-      </button>
-
-      <div className='flex-1 min-w-0 flex flex-col justify-center gap-2 self-center'>
-        {isEditingName ? (
-          <>
-            <input
-              value={nameDraft}
-              onChange={(e) => onNameChange(e.target.value)}
-              className='w-full h-11 rounded-xl border px-3 outline-none'
-              placeholder='Nome da vaca'
-              style={{
-                background: 'var(--surface)',
-                borderColor: 'var(--border)',
-                color: 'var(--text)'
-              }}
-            />
-            <div className='flex flex-wrap gap-2'>
-              <button
-                type='button'
-                onClick={onSaveName}
-                disabled={!canSaveName || savingName}
-                className='h-10 px-4 rounded-xl text-sm font-semibold border transition disabled:opacity-60'
-                style={{
-                  background: 'var(--surface)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)'
-                }}
-              >
-                {savingName ? 'Salvando...' : 'Salvar'}
-              </button>
-              <button
-                type='button'
-                onClick={onCancelEdit}
-                className='h-10 px-3 rounded-xl text-sm font-semibold border transition hover:brightness-110'
-                style={{ background: 'transparent', borderColor: 'var(--border)', color: 'var(--muted)' }}
-              >
-                Cancelar
-              </button>
-            </div>
-          </>
-        ) : (
-          <>
-            <div className='text-xl font-semibold leading-tight truncate' style={{ color: 'var(--text)' }}>
-              {cow.name}
-            </div>
-            <div className='flex flex-wrap gap-2'>
-              {idLabel ? <InfoChip label={`ID ${idLabel}`} /> : null}
-              {breed ? <InfoChip label={breed} /> : null}
-              {status ? <InfoChip label={status} tone='accent' /> : null}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
-  )
-}
-
-const BirthItemRow = ({
-  event,
-  isFirst,
-  onOpen,
-  onOpenMenu
-}: {
-  event: CalvingEvent
-  isFirst: boolean
-  onOpen: () => void
-  onOpenMenu: () => void
-}) => {
-  const timeSinceLabel = formatTimeSince(event.date)
-
-  return (
-    <button
-      type='button'
-      onClick={onOpen}
-      className='w-full flex items-center justify-between gap-3 px-3 py-4 text-left transition hover:brightness-105'
-      style={{
-        color: 'var(--text)',
-        borderTop: isFirst ? 'none' : `1px solid ${dividerColor}`
-      }}
-    >
-      <div className='flex-1 min-w-0 flex flex-col gap-1'>
-        <div className='text-base font-semibold flex flex-wrap items-center gap-2'>
-          <span>{formatDateBR(event.date)}</span>
-          <span className='text-xs font-normal' style={{ color: 'var(--muted)' }}>
-            {`- ${timeSinceLabel}`}
-          </span>
-        </div>
-      </div>
-      <div className='flex items-center gap-2'>
-        <span
-          className='inline-flex items-center px-2 py-1 rounded-full text-[11px] font-semibold'
-          style={{
-            background: event.sex === 'FEMEA' ? 'rgba(255, 90, 106, 0.12)' : 'rgba(53, 230, 181, 0.14)',
-            color: 'var(--text)',
-            border: '1px solid var(--border)'
-          }}
-        >
-          {sexLabel(event.sex)}
-        </span>
-        <button
-          type='button'
-          onClick={(e) => {
-            e.stopPropagation()
-            onOpenMenu()
-          }}
-          aria-label='Acoes do parto'
-          className='h-8 w-8 rounded-full flex items-center justify-center transition'
-          style={{ background: 'var(--surface)', border: '1px solid var(--border)', color: 'var(--muted)' }}
-        >
-          <MoreVertical size={14} />
-        </button>
-      </div>
-    </button>
-  )
+function Portrait({ cow }: { cow: Cow }) {
+  return <span className="portrait">{cow.photoDataUrl
+    ? <img src={cow.photoDataUrl} alt="" />
+    : <MaskIcon src={cowIcon} size={30} />}</span>
 }
 
 export function ReproductionPage({ cows, calvings }: ReproductionPageProps) {
   const [search, setSearch] = useState('')
-  const [selectedCow, setSelectedCow] = useState<Cow | null>(null)
-  const [isCowModalOpen, setIsCowModalOpen] = useState(false)
+
+  const navigate = useNavigate()
+  const location = useLocation()
+  const match = useMatch('/reproducao/:id')
+  const selectedCow = cows.find(c => c.id === match?.params.id)
+  const [order, setOrder] = useState<'recent' | 'name'>('recent')
+  const listScroll = React.useRef(0)
+  React.useLayoutEffect(() => {
+    window.scrollTo(0, match ? 0 : listScroll.current)
+  }, [match?.params.id])
+  const openCow = (cow: Cow) => {
+    listScroll.current = window.scrollY
+    navigate('/reproducao/' + encodeURIComponent(cow.id), {state: {fromHerd: true}})
+  }
+  const back = () => location.state?.fromHerd ? navigate(-1) : navigate('/', {replace: true})
   const [isNewMenuOpen, setIsNewMenuOpen] = useState(false)
   const [isNewCowOpen, setIsNewCowOpen] = useState(false)
   const [isNewCalvingOpen, setIsNewCalvingOpen] = useState(false)
@@ -447,11 +260,11 @@ export function ReproductionPage({ cows, calvings }: ReproductionPageProps) {
       })
       .filter((r) => (q ? r.cow.name.toLowerCase().includes(q) : true))
       .sort((a, b) => {
-        if (b.lastDate !== a.lastDate) return b.lastDate - a.lastDate
+        if (order === "recent" && b.lastDate !== a.lastDate) return b.lastDate - a.lastDate
         return a.cow.name.localeCompare(b.cow.name)
       })
     return withMeta
-  }, [cows, calvingsByCow, search])
+  }, [cows, calvingsByCow, search, order])
 
   const calvingsLast30Days = useMemo(() => {
     const now = Date.now()
@@ -463,159 +276,58 @@ export function ReproductionPage({ cows, calvings }: ReproductionPageProps) {
       if (!validCowIds.has(calving.cowId)) return count
       const time = new Date(calving.date).getTime()
       if (Number.isNaN(time)) return count
-      return time >= cutoff ? count + 1 : count
+      return time <= now && time >= cutoff ? count + 1 : count
     }, 0)
   }, [calvings, cows])
 
-  const openCow = (cow: Cow) => {
-    setSelectedCow(cow)
-    setIsCowModalOpen(true)
-  }
-
-  const cowEvents = useMemo(() => {
-    if (!selectedCow) return []
-    return calvingsByCow.get(selectedCow.id) || []
-  }, [selectedCow, calvingsByCow])
 
   return (
-    <div className='max-w-2xl mx-auto space-y-4'>
-      <div
-        className='rounded-2xl p-4 border'
-        style={{ background: 'var(--surface)', borderColor: 'var(--border)' }}
-      >
-        <div className='flex items-center justify-between gap-3'>
-          <div className='flex items-center gap-2'>
-            <div
-              className='h-10 w-10 rounded-xl flex items-center justify-center border'
-              style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-            >
-              <CalendarDays size={18} style={{ color: 'var(--muted)' }} />
-            </div>
-            <div>
-              <div className='text-sm font-semibold' style={{ color: 'var(--text)' }}>
-                Reprodução</div>
-              <div className='text-xs' style={{ color: 'var(--muted)' }}>
-                Anote partos por vaca, com data, sexo e foto.
-              </div>
-            </div>
-          </div>
-
-          <button
-            type='button'
-            onClick={() => {
-              setEditingCalving(null)
-              setIsNewMenuOpen(true)
-            }}
-            className='inline-flex items-center gap-2 px-3 h-10 rounded-xl border text-sm font-semibold transition hover:brightness-110'
-            style={{
-              background: 'var(--accent, var(--primary, #b8ff2c))',
-              borderColor: 'transparent',
-              color: 'var(--accentText, #07110a)'
-            }}
-          >
-            <Plus size={16} />
-            Novo
-          </button>
+    <div className="herd">
+      {!match ? <>
+        <header className="page-heading">
+          <h1>Reprodução</h1>
+          <button className="primary-action" onClick={() => setIsNewMenuOpen(true)}><Plus size={18}/>Novo</button>
+        </header>
+        <section className="pasture">
+          <div className="metric-card lime-card"><span>Vacas</span><MaskIcon src={cowIcon} size={25} color="currentColor"/><strong>{cows.length}</strong></div>
+          <div className="metric-card ink-card"><span>Partos · 30 dias</span><MaskIcon src={calfIcon} size={25} color="currentColor"/><strong>{calvingsLast30Days}</strong></div>
+        </section>
+        <label className="herd-search">
+          <Search size={19}/>
+          <input type="search" placeholder="Buscar vaca pelo nome" value={search} onChange={e=>setSearch(e.target.value)}/>
+        </label>
+        <div className="section-heading">
+          <h2>Rebanho</h2>
+          <label><SlidersHorizontal size={15}/>
+            <select aria-label="Ordenar rebanho" value={order} onChange={e=>setOrder(e.target.value === 'name' ? 'name' : 'recent')}>
+              <option value="recent">Último parto</option><option value="name">Nome A–Z</option>
+            </select>
+          </label>
         </div>
-
-        <div className='mt-4 relative'>
-          <Search
-            size={16}
-            className='absolute left-3 top-1/2 -translate-y-1/2'
-            style={{ color: 'var(--muted)' }}
-          />
-          <input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder='Buscar vaca pelo nome...'
-            className='w-full h-11 pl-10 pr-3 rounded-xl border outline-none'
-            style={{
-              background: 'var(--surface-2)',
-              borderColor: 'var(--border)',
-              color: 'var(--text)'
-            }}
-          />
-        </div>
-
-        <div className='mt-4 grid grid-cols-2 gap-3'>
-          <StatCard
-            label='Total de Vacas'
-            value={String(cows.length)}
-            variant='tinted'
-            accentColor={cowCardColors.accent}
-            backgroundTintColor={cowCardColors.background}
-            borderColor={cowCardColors.border}
-            icon={<MaskIcon src={cowIcon} size={26} color={cowCardColors.accent} />}
-          />
-          <StatCard
-            label='Partos (30 dias)'
-            value={String(calvingsLast30Days)}
-            variant='tinted'
-            accentColor={birthsCardColors.accent}
-            backgroundTintColor={birthsCardColors.background}
-            borderColor={birthsCardColors.border}
-            icon={<MaskIcon src={calfIcon} size={26} color={birthsCardColors.accent} />}
-          />
-        </div>
-      </div>
-
-      <div className='space-y-2'>
-        {rows.length === 0 ? (
-          <div
-            className='rounded-2xl p-5 border text-sm'
-            style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--muted)' }}
-          >
-            Nenhuma vaca encontrada. Toque em <b>Novo</b> para cadastrar o primeiro.
-          </div>
-        ) : (
-          rows.map((r) => {
-            const lastEvent = r.lastEvent
-            const lastDateLabel = lastEvent ? formatDateBR(lastEvent.date) : null
-            const lastSexLabel = lastEvent ? sexLabel(lastEvent.sex) : null
-            const elapsedLabel = lastEvent ? formatTimeSince(lastEvent.date) : null
-
-            return (
-              <button
-                key={r.cow.id}
-                type="button"
-                onClick={() => openCow(r.cow)}
-                className="w-full text-left rounded-2xl p-4 border transition hover:brightness-110"
-                style={{ background: "var(--surface)", borderColor: "var(--border)" }}
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-sm font-semibold" style={{ color: "var(--text)" }}>
-                      {r.cow.name}
-                    </div>
-                    <div className="text-xs mt-1" style={{ color: "var(--muted)" }}>
-                      {lastEvent
-                        ? `Último parto: ${lastDateLabel}${lastSexLabel ? ` · ${lastSexLabel}` : ''}`
-                        : 'Nenhum parto registrado'}
-                    </div>
-                    {elapsedLabel && (
-                      <div
-                        className="text-xs font-semibold mt-1"
-                        style={{ color: "var(--accent, #b8ff2c)" }}
-                      >
-                        {elapsedLabel}
-                      </div>
-                    )}
-                  </div>
-                  <div
-                    className="h-10 w-10 rounded-xl border flex items-center justify-center"
-                    style={{ background: "var(--surface-2)", borderColor: "var(--border)" }}
-                  >
-                    <span className="text-xs font-semibold" style={{ color: "var(--muted)" }}>
-                      {r.count}
-                    </span>
-                  </div>
-                </div>
-              </button>
-            )
-          })
-        )}
-      </div>
-
+        <section className="paper herd-list">
+          {rows.map(({cow,lastEvent,count})=>
+            <button key={cow.id} onClick={()=>openCow(cow)}>
+              <Portrait cow={cow}/>
+              <span className="row-info"><strong>{cow.name}</strong>
+                <small>{lastEvent ? formatDateBR(lastEvent.date) + ' · ' + sexLabel(lastEvent.sex) : 'Sem partos registrados'}</small>
+              </span>
+              <span className="row-count">{countLabel(count)}{lastEvent && <small>{formatTimeSince(lastEvent.date)}</small>}</span>
+              <ChevronRight size={17}/>
+            </button>)}
+          {!rows.length && <p className="empty-note">{search ? 'Nenhuma vaca encontrada.' : 'Toque em Novo para cadastrar a primeira vaca.'}</p>}
+        </section>
+      </> : selectedCow ? (
+        <React.Fragment key={selectedCow.id}><CowProfile cow={selectedCow} events={calvingsByCow.get(selectedCow.id) || []} onClose={back}
+        onEditCalving={(ev) => {
+          setEditingCalving(ev)
+          setIsNewCalvingOpen(true)
+        }}
+        onNewCalving={() => {
+          setEditingCalving(null)
+          setIsNewCalvingOpen(true)
+        }}
+      /></React.Fragment>
+      ) : <div className="paper empty-note">Vaca indisponível. <button onClick={back}>Voltar ao rebanho</button></div>}
       <Modal
         open={isNewMenuOpen}
         title='Novo'
@@ -678,25 +390,6 @@ export function ReproductionPage({ cows, calvings }: ReproductionPageProps) {
           </button>
         </div>
       </Modal>
-
-      <CowDetailsModal
-        open={isCowModalOpen}
-        cow={selectedCow}
-        events={cowEvents}
-        onClose={() => {
-          setIsCowModalOpen(false)
-          setSelectedCow(null)
-        }}
-        onEditCalving={(ev) => {
-          setEditingCalving(ev)
-          setIsNewCalvingOpen(true)
-        }}
-        onNewCalving={() => {
-          setEditingCalving(null)
-          setIsNewCalvingOpen(true)
-        }}
-      />
-
       <CalvingModal
         open={isNewCalvingOpen}
         cows={cows}
@@ -724,16 +417,14 @@ export function ReproductionPage({ cows, calvings }: ReproductionPageProps) {
   )
 }
 
-function CowDetailsModal({
-  open,
+function CowProfile({
   cow,
   events,
   onClose,
   onNewCalving,
   onEditCalving
 }: {
-  open: boolean
-  cow: Cow | null
+  cow: Cow
   events: CalvingEvent[]
   onClose: () => void
   onNewCalving: () => void
@@ -779,10 +470,6 @@ function CowDetailsModal({
   )
 
   React.useEffect(() => {
-    if (!open) setGalleryEvent(null)
-  }, [open])
-
-  React.useEffect(() => {
     if (!galleryEvent) return
     const latest = events.find((ev) => ev.id === galleryEvent.id)
     if (!latest) {
@@ -814,7 +501,7 @@ function CowDetailsModal({
       showToast('Nome atualizado')
     } catch (e) {
       console.error('Falha ao salvar nome da vaca', e)
-      showToast('Nao foi possivel salvar. Tente novamente.', 'error')
+      showToast('Não foi possível salvar o nome. Tente novamente.', 'error')
     } finally {
       setSavingName(false)
     }
@@ -825,11 +512,11 @@ function CowDetailsModal({
     setDeletingCow(true)
     try {
       await offlineWrites.deleteCow(cow.id)
-      showToast('Vaca excluida')
+      showToast('Vaca excluída')
       onClose()
     } catch (e) {
       console.error('Falha ao apagar vaca', e)
-      showToast('Nao foi possivel apagar. Tente novamente.', 'error')
+      showToast('Não foi possível apagar. Tente novamente.', 'error')
     } finally {
       setDeletingCow(false)
     }
@@ -848,7 +535,7 @@ function CowDetailsModal({
       await offlineWrites.saveCalving({ ...event, photoDataUrl: nextPhoto })
     } catch (e) {
       console.error('Falha ao atualizar foto do parto', e)
-      showToast('Nao foi possivel atualizar a foto.', 'error')
+      showToast('Não foi possível atualizar a foto.', 'error')
     }
   }
 
@@ -913,7 +600,7 @@ function CowDetailsModal({
       showToast('Foto atualizada')
     } catch (e) {
       console.error('Falha ao trocar foto da vaca', e)
-      showToast('Nao foi possivel trocar a foto.', 'error')
+      showToast('Não foi possível trocar a foto.', 'error')
     }
   }
 
@@ -926,7 +613,7 @@ function CowDetailsModal({
       showToast('Parto removido')
     } catch (e) {
       console.error('Falha ao excluir parto', e)
-      showToast('Nao foi possivel excluir.', 'error')
+      showToast('Não foi possível excluir.', 'error')
     } finally {
       setDeletingEventId(null)
     }
@@ -942,7 +629,7 @@ function CowDetailsModal({
       showToast('Foto adicionada')
     } catch (e) {
       console.error('Falha ao adicionar foto do parto', e)
-      showToast('Nao foi possivel adicionar a foto.', 'error')
+      showToast('Não foi possível adicionar a foto.', 'error')
     }
   }
 
@@ -959,28 +646,12 @@ function CowDetailsModal({
       showToast('Foto removida')
     } catch (e) {
       console.error('Falha ao remover foto do parto', e)
-      showToast('Nao foi possivel remover a foto.', 'error')
+      showToast('Não foi possível remover a foto.', 'error')
     }
   }
 
-  const skeleton = (
-    <div className='space-y-4 animate-pulse'>
-      <div className='h-7 rounded-lg' style={{ background: 'var(--surface-2)' }} />
-      <div className='h-14 rounded-2xl border' style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
-      <div className='h-28 rounded-2xl border' style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
-      <div className='h-12 rounded-full border' style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }} />
-    </div>
-  )
-
   const lastEvent = events[0] || null
   const breedLabel = cow?.breed || cow?.raca
-  const statusLabel = cow?.status
-  const lastEventLabel = lastEvent ? `Ultimo parto ${formatTimeSince(lastEvent.date)}` : null
-  const subtitleParts: string[] = []
-  if (lastEventLabel) subtitleParts.push(lastEventLabel)
-  if (!lastEventLabel && events.length === 0) subtitleParts.push('Sem partos registrados')
-  const headerSubtitle = subtitleParts.join(' \u2022 ')
-
   const handleAvatarClick = () => {
     if (!cow) return
     if (cow.photoDataUrl) {
@@ -992,103 +663,49 @@ function CowDetailsModal({
 
   return (
     <>
-      <Modal
-        open={open}
-        title={cow ? <CowHeader name={cow.name} subtitle={headerSubtitle || undefined} /> : 'Partos'}
-        onClose={onClose}
-        closeLabel={<X size={14} />}
-        closeAriaLabel='Fechar'
-        closeOnBackdrop
-        actions={
-          cow ? (
-            <button
-              type='button'
-              onClick={() => setIsActionsOpen(true)}
-              aria-label='Acoes da vaca'
-              className='h-9 w-9 rounded-full border flex items-center justify-center transition hover:brightness-110'
-              style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
-            >
-              <MoreVertical size={16} />
-            </button>
-          ) : null
-        }
-      >
-        {!cow ? (
-          skeleton
-        ) : (
-          <div className='space-y-5'>
-            <div
-              className='-mx-6 border-b pb-1'
-              style={{ borderColor: 'var(--border)', opacity: 0.5 }}
-            />
 
-            <CowIdentityStrip
-              cow={cow}
-              breed={breedLabel}
-              status={statusLabel}
-              isEditingName={isEditingName}
-              nameDraft={nameDraft}
-              onNameChange={setNameDraft}
-              onSaveName={saveName}
-              onCancelEdit={() => {
-                setIsEditingName(false)
-                setNameDraft(cow.name)
-              }}
-              canSaveName={Boolean(canSaveName)}
-              savingName={savingName}
-              onAvatarClick={handleAvatarClick}
-            />
-
-            <div className='space-y-2'>
-              <div className='text-sm font-semibold' style={{ color: 'var(--text)' }}>
-                Partos
-              </div>
-
-              {events.length === 0 ? (
-                <div
-                  className='rounded-xl border px-3 py-3 text-sm'
-                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
-                >
-                  Nenhum parto registrado
-                </div>
-              ) : (
-                <div
-                  className='rounded-2xl border'
-                  style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }}
-                >
-                  {events.map((ev, index) => (
-                    <BirthItemRow
-                      key={ev.id}
-                      event={ev}
-                      isFirst={index === 0}
-                      onOpen={() => setGalleryEvent(ev)}
-                      onOpenMenu={() => setActiveEventMenu(ev)}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className='pt-2'>
-              <button
-                type='button'
-                onClick={onNewCalving}
-                className='w-full h-12 rounded-full border text-sm font-semibold inline-flex items-center justify-center gap-2 transition hover:brightness-105'
-                style={{
-                  background: 'rgba(149, 193, 31, 0.12)',
-                  borderColor: 'var(--border)',
-                  color: 'var(--text)'
-                }}
-              >
-                <Plus size={16} />
-                Novo parto
-              </button>
-            </div>
+      <header className="page-heading">
+        <button className="back-link" onClick={onClose}><ArrowLeft size={20}/>Rebanho</button>
+        <button className="round-action" onClick={()=>setIsActionsOpen(true)} aria-label="Ações da vaca"><MoreVertical size={20}/></button>
+      </header>
+      <section className="paper identity">
+        <button className="profile-photo" aria-label="Foto da vaca" onClick={handleAvatarClick}>
+          <Portrait cow={cow}/><Camera size={24}/>
+        </button>
+        {isEditingName ? <form onSubmit={e=>{e.preventDefault(); if(canSaveName) saveName()}}>
+          <input autoFocus aria-label="Nome da vaca" className="flat-input p-2 w-full" value={nameDraft} onChange={e=>setNameDraft(e.target.value)}/>
+          <button type="button" onClick={()=>{setIsEditingName(false);setNameDraft(cow.name)}}>Cancelar</button>
+          <button disabled={!canSaveName || savingName}>Salvar</button>
+        </form> : <h1>{cow.name}</h1>}
+        {breedLabel && <p>{breedLabel}</p>}
+        <div className="profile-stats"><div>Partos<strong>{events.length}</strong></div>
+          <div>Último parto<strong>{lastEvent ? formatDateBR(lastEvent.date) : '—'}</strong></div>
+          <div>Desde o parto<strong>{lastEvent ? formatTimeSince(lastEvent.date) : '—'}</strong></div>
+        </div>
+      </section>
+      <div className="section-heading">
+        <h2>Histórico de partos</h2>
+        <button className="primary-action" onClick={onNewCalving}><Plus size={16}/>Novo parto</button>
+      </div>
+      {!events.length && <p className="paper empty-note">Nenhum parto registrado.</p>}
+      {events.map((ev,i)=>{
+        const photos = getEventPhotos(ev)
+        return <article className="paper birth" key={ev.id}>
+          <div className="birth-title">
+            <span className={ev.sex==='FEMEA' ? 'calf female' : 'calf'}><MaskIcon src={calfIcon} size={27} color="currentColor"/></span>
+            <div className="row-info"><strong>{sexLabel(ev.sex)}</strong><small>{formatDateBR(ev.date)} · {formatTimeSince(ev.date)}</small></div>
+            <button className="round-action" aria-label={'Opções do parto de '+formatDateBR(ev.date)} onClick={()=>setActiveEventMenu(ev)}><MoreVertical size={19}/></button>
           </div>
-        )}
-      </Modal>
+          <button className={photos.length ? "album" : "add-photo"} onClick={()=>setGalleryEvent(ev)}>
+            {photos.length ? <>
+              <img loading={i ? 'lazy':'eager'} src={photos[0]} alt={'Parto de '+cow.name+' em '+formatDateBR(ev.date)}/>
+              <span><Images size={16}/>{photos.length === 1 ? 'Ver foto' : photos.length+' fotos'}</span>
+            </> : <><Camera size={17}/>Adicionar foto</>}
+          </button>
+        </article>
+      })}
 
-      <CalvingGalleryModal
+      <CalvingGalleryModal cowName={cow.name}
         open={Boolean(galleryEvent)}
         event={galleryEvent}
         onClose={() => setGalleryEvent(null)}
@@ -1169,7 +786,7 @@ function CowDetailsModal({
       >
         <div className='space-y-3'>
           <div className='text-sm' style={{ color: 'var(--muted)' }}>
-            Digite <b>{(cow?.name || '').toUpperCase()}</b> para confirmar a exclusao. Essa acao remove a vaca e todo o historico.
+            Digite <b>{(cow?.name || '').toUpperCase()}</b> para confirmar a exclusão. Essa ação remove a vaca e todo o histórico.
           </div>
           <div className='space-y-2'>
             <div className='text-xs font-semibold' style={{ color: 'var(--muted)' }}>
@@ -1305,6 +922,7 @@ function CowDetailsModal({
 }
 
 function CalvingGalleryModal({
+  cowName,
   open,
   event,
   onClose,
@@ -1312,6 +930,7 @@ function CalvingGalleryModal({
   onRemovePhoto
 }: {
   open: boolean
+  cowName: string
   event: CalvingEvent | null
   onClose: () => void
   onAddPhoto: (event: CalvingEvent, photoDataUrl: string) => Promise<void>
@@ -1341,6 +960,36 @@ function CalvingGalleryModal({
     setActiveIndex((current) => Math.min(current, photos.length - 1))
   }, [photos.length])
 
+  const dialog = React.useRef<HTMLDialogElement>(null)
+  const frame = React.useRef<HTMLDivElement>(null)
+  const swipe = React.useRef<number | null>(null)
+  const [zoom, setZoom] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+
+  React.useLayoutEffect(() => {
+    const el = frame.current
+    if (!el || !zoom) return
+    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2
+    el.scrollTop = (el.scrollHeight - el.clientHeight) / 2
+  }, [zoom])
+
+  React.useLayoutEffect(() => {
+    if (!open) return
+    const viewer = dialog.current
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    viewer?.showModal()
+    return () => {
+      viewer?.close()
+      document.body.style.overflow = previous
+    }
+  }, [open])
+
+  React.useEffect(() => {
+    setZoom(false)
+    setConfirming(false)
+  }, [activeIndex, event?.id, photos.length])
+
   if (!open || !event) return null
 
   const triggerPick = (mode: 'camera' | 'gallery') => {
@@ -1361,7 +1010,7 @@ function CalvingGalleryModal({
       setActiveIndex(photos.length)
     } catch (e) {
       console.error('Falha ao adicionar foto do parto', e)
-      alert('Nao foi possivel adicionar a foto. Tente novamente.')
+      alert('Não foi possível adicionar a foto. Tente novamente.')
     }
   }
 
@@ -1372,7 +1021,7 @@ function CalvingGalleryModal({
       setActiveIndex((current) => Math.max(0, Math.min(current, photos.length - 2)))
     } catch (e) {
       console.error('Falha ao remover foto do parto', e)
-      alert('Nao foi possivel remover a foto.')
+      alert('Não foi possível remover a foto.')
     }
   }
 
@@ -1387,122 +1036,57 @@ function CalvingGalleryModal({
   }
 
   return (
-    <>
-      <Modal
-        open={open}
-        title='Fotos do parto'
-        onClose={onClose}
-        closeLabel={<X size={14} />}
-        closeAriaLabel='Fechar'
-        closeOnBackdrop
-      >
-        <div className='space-y-4'>
-          <div className='flex items-start justify-between gap-3 flex-wrap'>
-            <div className='text-sm space-y-1' style={{ color: 'var(--muted)' }}>
-              <div>
-                {formatDateBR(event.date)}
-                {event.sex ? ` \u2022 ${sexLabel(event.sex)}` : ''}
-              </div>
-              <div className='text-xs font-semibold' style={{ color: 'var(--accent, #b8ff2c)' }}>
-                {formatTimeSince(event.date)}
-              </div>
-            </div>
-            <div className='flex gap-2 flex-wrap justify-end'>
-              {hasPhotos ? (
-                <button
-                  type='button'
-                  onClick={handleRemove}
-                  className='h-9 px-3 rounded-full text-xs font-semibold border transition hover:brightness-110 disabled:opacity-60'
-                  style={{ background: 'rgba(255, 90, 106, 0.14)', borderColor: 'var(--border)', color: 'var(--danger)' }}
-                  disabled={!hasPhotos}
-                >
-                  Remover foto
-                </button>
-              ) : null}
-              <button
-                type='button'
-                onClick={() => setIsPickerOpen(true)}
-                className='h-9 px-4 rounded-full text-xs font-semibold border transition hover:brightness-110 inline-flex items-center gap-2'
-                style={{ background: 'var(--accent, var(--primary, #b8ff2c))', borderColor: 'transparent', color: 'var(--accentText, #07110a)' }}
-              >
-                <Plus size={14} />
-                Adicionar foto
-              </button>
-            </div>
+    <dialog className="birth-viewer" ref={dialog} aria-label="Fotos do parto"
+      onCancel={e=>{
+        e.preventDefault()
+        if (isPickerOpen) setIsPickerOpen(false)
+        else if (confirming) setConfirming(false)
+        else if (zoom) setZoom(false)
+        else onClose()
+      }}
+      onKeyDown={e=>{
+        if (zoom || confirming || isPickerOpen) return
+        if (e.key === 'ArrowLeft') goPrev()
+        if (e.key === 'ArrowRight') goNext()
+      }}>
+      <header>
+        <button aria-label="Fechar" onClick={onClose}><X size={22}/></button>
+        <div><h2>{cowName}</h2><p>Parto de {formatDateBR(event.date)} · {sexLabel(event.sex)}</p></div>
+        {hasPhotos && <button aria-label={zoom ? 'Reduzir foto' : 'Ampliar foto'} onClick={()=>setZoom(!zoom)}>
+          {zoom ? <ZoomOut/> : <ZoomIn/>}
+        </button>}
+      </header>
+      <div className="birth-stage">
+        {hasPhotos ? <>
+          <img aria-hidden="true" alt="" className="birth-blur" src={photos[activeIndex]}/>
+          <div ref={frame} className={zoom ? 'birth-frame enlarged' : 'birth-frame'} key={activeIndex}
+            onDoubleClick={()=>setZoom(!zoom)}
+            onTouchStart={e=>{swipe.current = e.touches.length === 1 ? e.touches[0].clientX : null}}
+            onTouchEnd={e=>{
+              if (zoom || swipe.current === null || e.touches.length || confirming) return
+              const dx = e.changedTouches[0].clientX - swipe.current
+              if (Math.abs(dx)>55) dx>0 ? goPrev() : goNext()
+              swipe.current=null
+            }}>
+            <img src={photos[activeIndex]} alt={'Foto do parto de '+cowName} draggable={false}/>
           </div>
-
-          {hasPhotos ? (
-            <div className='space-y-3'>
-              <div
-                className='relative rounded-2xl border overflow-hidden'
-                style={{ background: 'var(--surface-2)', borderColor: 'var(--border)' }}
-              >
-                <div
-                  className='absolute top-3 right-3 text-xs font-semibold px-3 py-1 rounded-full border'
-                  style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
-                >
-                  {`${activeIndex + 1}/${photos.length}`}
-                </div>
-                <div className='h-64 flex items-center justify-center bg-[#0f1624]'>
-                  <img
-                    src={photos[activeIndex]}
-                    alt='Foto do parto'
-                    className='h-full w-full object-contain'
-                  />
-                </div>
-                {photos.length > 1 ? (
-                  <div className='absolute inset-y-0 left-0 right-0 flex items-center justify-between px-3 pointer-events-none'>
-                    <button
-                      type='button'
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        goPrev()
-                      }}
-                      className='h-10 w-10 rounded-full border flex items-center justify-center bg-black/30 backdrop-blur pointer-events-auto'
-                      style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
-                    >
-                      {'<'}
-                    </button>
-                    <button
-                      type='button'
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        goNext()
-                      }}
-                      className='h-10 w-10 rounded-full border flex items-center justify-center bg-black/30 backdrop-blur pointer-events-auto'
-                      style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
-                    >
-                      {'>'}
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-          ) : (
-            <div
-              className='rounded-xl border px-4 py-8 text-center space-y-2'
-              style={{ background: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--muted)' }}
-            >
-              <div className='text-sm font-semibold' style={{ color: 'var(--text)' }}>
-                Nenhuma foto adicionada ainda
-              </div>
-              <div className='text-xs'>
-                Adicione fotos do parto para manter o historico completo.
-              </div>
-              <button
-                type='button'
-                onClick={() => setIsPickerOpen(true)}
-                className='h-10 px-4 rounded-full text-sm font-semibold border transition hover:brightness-110 inline-flex items-center gap-2 justify-center'
-                style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
-              >
-                <Plus size={14} />
-                Adicionar foto
-              </button>
-            </div>
-          )}
-        </div>
-      </Modal>
-
+          {photos.length>1 && !zoom && !confirming && <>
+            <button aria-label="Foto anterior" onClick={goPrev}><ChevronLeft/></button>
+            <button aria-label="Próxima foto" onClick={goNext}><ChevronRight/></button>
+            <span aria-live="polite">{activeIndex+1} de {photos.length}</span>
+          </>}
+        </> : <div className="empty-note"><Camera size={38} className="mx-auto mb-3"/>Nenhuma foto deste parto</div>}
+      </div>
+      <footer>
+        {confirming ? <>
+          <strong>Remover esta foto?</strong>
+          <button onClick={()=>setConfirming(false)}>Cancelar</button>
+          <button className="remove-photo" onClick={()=>{setConfirming(false);handleRemove()}}>Remover</button>
+        </> : <>
+          {hasPhotos && <button aria-label="Remover foto" onClick={()=>setConfirming(true)}><Trash2 size={19}/></button>}
+          <button className="primary-action" onClick={()=>setIsPickerOpen(true)}><Plus size={18}/>Adicionar foto</button>
+        </>}
+      </footer>
       <ActionSheet open={isPickerOpen} onClose={() => setIsPickerOpen(false)}>
         <div className='flex flex-col gap-1'>
           <button
@@ -1549,7 +1133,7 @@ function CalvingGalleryModal({
         className='hidden'
         onChange={(e) => handlePickPhoto(e.target.files?.[0])}
       />
-    </>
+    </dialog>
   )
 }
 
@@ -1634,7 +1218,7 @@ function ImageViewerModal({
     <>
       <div
         className='fixed inset-0 z-50 flex flex-col p-4'
-        style={{ background: 'rgba(0, 0, 0, 0.85)' }}
+        style={{ background: 'var(--bg)' }}
         onClick={onClose}
       >
         <div className='flex flex-col h-full w-full max-w-5xl mx-auto' onClick={(e) => e.stopPropagation()}>
@@ -1708,7 +1292,7 @@ function ImageViewerModal({
                 onClick={onClose}
                 className='h-10 w-10 rounded-full border flex items-center justify-center transition hover:brightness-110'
                 style={{ background: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
-                aria-label='Fechar visualizacao'
+                aria-label='Fechar visualização'
               >
                 <X size={16} />
               </button>
@@ -1716,7 +1300,7 @@ function ImageViewerModal({
           </div>
           <div
             ref={viewportRef}
-            className='flex-1 overflow-auto rounded-2xl border bg-[#0b111a]'
+            className='flex-1 overflow-auto rounded-2xl border bg-white'
             style={{ borderColor: 'var(--border)' }}
             onWheel={(e) => {
               if (!e.ctrlKey) return
@@ -1812,6 +1396,8 @@ function CalvingModal({
   const [sex, setSex] = useState<CalvingSex>('FEMEA')
   const [photos, setPhotos] = useState<string[]>([])
   const [saving, setSaving] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
+  React.useEffect(() => setSaveFailed(false), [open])
   const [isPhotoPickerOpen, setIsPhotoPickerOpen] = useState(false)
   const cameraInputRef = React.useRef<HTMLInputElement>(null)
   const galleryInputRef = React.useRef<HTMLInputElement>(null)
@@ -1885,7 +1471,7 @@ function CalvingModal({
     } catch (e) {
       console.error('Falha ao preparar imagem', e)
       const reason = e instanceof Error && e.message ? ` Detalhe: ${e.message}` : ''
-      alert(`Nao foi possivel carregar a imagem. Tente outra foto ou tire uma foto agora.${reason}`)
+      alert(`Não foi possível carregar a imagem. Tente outra foto ou tire uma foto agora.${reason}`)
     }
   }
 
@@ -1907,6 +1493,7 @@ function CalvingModal({
 
   const save = async () => {
     if (!canSave) return
+    setSaveFailed(false)
     setSaving(true)
 
     try {
@@ -1933,13 +1520,13 @@ function CalvingModal({
       onSaved()
     } catch (e) {
       console.error('Falha ao salvar parto', e)
-      showToast('Nao foi possivel salvar. Tente novamente.', 'error')
+      setSaveFailed(true)
     } finally {
       setSaving(false)
     }
   }
 
-  const primaryLabel = editing ? 'Salvar alteracoes' : 'Registrar parto'
+  const primaryLabel = editing ? 'Salvar alterações' : 'Registrar parto'
 
   return (
     <>
@@ -1952,16 +1539,15 @@ function CalvingModal({
         closeAriaLabel='Fechar'
       >
         <div
-          className='space-y-4 overflow-y-auto'
+          className='space-y-4'
           style={{
-            maxHeight: 'calc(100vh - 120px)',
             paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))'
           }}
         >
           <div
             className='rounded-2xl border p-4 space-y-3'
             style={{
-              background: 'linear-gradient(180deg, #111924 0%, #0f1620 100%)',
+              background: 'var(--surface-2)',
               borderColor: 'var(--border)',
               boxShadow: '0 18px 40px -32px var(--shadow)'
             }}
@@ -1971,7 +1557,7 @@ function CalvingModal({
                 className='text-[11px] font-semibold uppercase tracking-wide'
                 style={{ color: 'var(--muted)', letterSpacing: '0.06em' }}
               >
-                Vaca (obrigatorio)
+                Vaca (obrigatória)
               </div>
               {!editing && (
                 <button
@@ -2063,7 +1649,7 @@ function CalvingModal({
           <div
             className='rounded-2xl border p-4 space-y-4'
             style={{
-              background: 'linear-gradient(180deg, #111924 0%, #0f1620 100%)',
+              background: 'var(--surface-2)',
               borderColor: 'var(--border)',
               boxShadow: '0 18px 40px -32px var(--shadow)'
             }}
@@ -2072,7 +1658,7 @@ function CalvingModal({
               className='text-[11px] font-semibold uppercase tracking-wide'
               style={{ color: 'var(--muted)', letterSpacing: '0.06em' }}
             >
-              Informacoes do parto
+              Informações do parto
             </div>
 
             <div className='space-y-2'>
@@ -2081,7 +1667,7 @@ function CalvingModal({
                   className='text-[11px] font-semibold uppercase tracking-wide'
                   style={{ color: 'var(--muted)', letterSpacing: '0.06em' }}
                 >
-                  Data do parto (obrigatorio)
+                  Data do parto (obrigatória)
                 </div>
                 <div className='flex items-center gap-2'>
                   <button
@@ -2091,7 +1677,7 @@ function CalvingModal({
                     style={{
                       background: isTodaySelected ? 'var(--accent)' : 'var(--surface)',
                       borderColor: isTodaySelected ? 'var(--accent)' : 'var(--border)',
-                      color: isTodaySelected ? '#0a120a' : 'var(--text)',
+                      color: isTodaySelected ? 'var(--accent-ink)' : 'var(--text)',
                       boxShadow: isTodaySelected ? '0 12px 32px -22px var(--shadow)' : 'none'
                     }}
                   >
@@ -2104,7 +1690,7 @@ function CalvingModal({
                     style={{
                       background: isYesterdaySelected ? 'var(--accent)' : 'var(--surface)',
                       borderColor: isYesterdaySelected ? 'var(--accent)' : 'var(--border)',
-                      color: isYesterdaySelected ? '#0a120a' : 'var(--text)',
+                      color: isYesterdaySelected ? 'var(--accent-ink)' : 'var(--text)',
                       boxShadow: isYesterdaySelected ? '0 12px 32px -22px var(--shadow)' : 'none'
                     }}
                   >
@@ -2145,7 +1731,7 @@ function CalvingModal({
                   onClick={() => setSex('MACHO')}
                   className='h-12 rounded-full border px-4 text-sm font-semibold flex items-center justify-center gap-2 transition'
                   style={{
-                    background: sex === 'MACHO' ? 'rgba(184, 255, 44, 0.12)' : 'var(--surface-2)',
+                    background: sex === 'MACHO' ? 'rgba(124, 205, 42, 0.12)' : 'var(--surface-2)',
                     borderColor: sex === 'MACHO' ? 'var(--accent)' : 'var(--border)',
                     color: sex === 'MACHO' ? 'var(--text)' : 'var(--muted)',
                     boxShadow: sex === 'MACHO' ? '0 12px 32px -22px var(--shadow)' : 'none'
@@ -2159,14 +1745,14 @@ function CalvingModal({
                   onClick={() => setSex('FEMEA')}
                   className='h-12 rounded-full border px-4 text-sm font-semibold flex items-center justify-center gap-2 transition'
                   style={{
-                    background: sex === 'FEMEA' ? 'rgba(184, 255, 44, 0.12)' : 'var(--surface-2)',
+                    background: sex === 'FEMEA' ? 'rgba(124, 205, 42, 0.12)' : 'var(--surface-2)',
                     borderColor: sex === 'FEMEA' ? 'var(--accent)' : 'var(--border)',
                     color: sex === 'FEMEA' ? 'var(--text)' : 'var(--muted)',
                     boxShadow: sex === 'FEMEA' ? '0 12px 32px -22px var(--shadow)' : 'none'
                   }}
                 >
                   <Circle size={16} />
-                  Femea
+                  Fêmea
                 </button>
               </div>
             </div>
@@ -2175,7 +1761,7 @@ function CalvingModal({
           <div
             className='rounded-2xl border p-4 space-y-3'
             style={{
-              background: 'linear-gradient(180deg, #111924 0%, #0f1620 100%)',
+              background: 'var(--surface-2)',
               borderColor: 'var(--border)',
               boxShadow: '0 18px 40px -32px var(--shadow)'
             }}
@@ -2252,13 +1838,13 @@ function CalvingModal({
               disabled={!canSave || saving}
               className='w-full h-12 rounded-full text-sm font-semibold border transition disabled:opacity-60'
               style={{
-                background: '#95c11f',
-                borderColor: '#95c11f',
-                color: '#0c120b',
+                background: 'var(--accent)',
+                borderColor: 'var(--accent)',
+                color: 'var(--accent-ink)',
                 boxShadow: '0 16px 40px -26px var(--shadow)'
               }}
             >
-              {saving ? 'Salvando...' : primaryLabel}
+              {saving ? 'Salvando...' : saveFailed ? 'Falha ao salvar. Tentar novamente' : primaryLabel}
             </button>
             <button
               type='button'
@@ -2337,6 +1923,8 @@ function NewCowModal({
 }) {
   const [name, setName] = useState('')
   const [saving, setSaving] = useState(false)
+  const [saveFailed, setSaveFailed] = useState(false)
+  React.useEffect(() => setSaveFailed(false), [open])
 
   React.useEffect(() => {
     if (open) setName('')
@@ -2347,6 +1935,7 @@ function NewCowModal({
   const save = async () => {
     const trimmedName = name.trim()
     if (!trimmedName) return
+    setSaveFailed(false)
     setSaving(true)
     try {
       const newCow: Cow = { id: crypto.randomUUID(), name: trimmedName }
@@ -2354,7 +1943,7 @@ function NewCowModal({
       onSaved(newCow)
     } catch (e) {
       console.error('Falha ao salvar vaca', e)
-      showToast('Nao foi possivel salvar. Tente novamente.', 'error')
+      setSaveFailed(true)
     } finally {
       setSaving(false)
     }
@@ -2362,6 +1951,7 @@ function NewCowModal({
 
   return (
     <Modal open={open} title='Nova vaca' onClose={onClose} closeOnBackdrop>
+      {saveFailed && <p role='alert'>Não foi possível salvar. Tente novamente.</p>}
       <div className='space-y-4'>
         <div className='space-y-2'>
           <div className='text-xs font-semibold' style={{ color: 'var(--muted)' }}>
@@ -2411,23 +2001,3 @@ function NewCowModal({
     </Modal>
   )
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { AppUpdate } from '@/components/settings/AppUpdate'
 import {
   CloudOff,
   Clock3,
@@ -116,13 +117,13 @@ export function SettingsPage({
     onClose: () => void
   }) =>
     !open ? null : (
-      <div className='fixed inset-0 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center px-4 z-50'>
-        <div className='w-full max-w-md bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-2xl space-y-4'>
+      <div className='fixed inset-0 bg-white/85 backdrop-blur-sm flex items-center justify-center px-4 z-50'>
+        <div className='w-full max-w-md bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl space-y-4'>
           <div className='flex items-center justify-between'>
-            <h2 className='text-lg font-semibold text-white'>{title}</h2>
+            <h2 className='text-lg font-semibold text-slate-800'>{title}</h2>
             <button
               onClick={onClose}
-              className='text-slate-400 hover:text-white text-sm'
+              className='text-slate-700 hover:text-slate-800 text-sm'
             >
               Fechar
             </button>
@@ -178,36 +179,36 @@ export function SettingsPage({
         onClose={() => setShowEmailModal(false)}
       >
         {error && (
-          <div className='p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-200 text-sm'>
+          <div className='p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-800 text-sm'>
             {error}
           </div>
         )}
         {success && (
-          <div className='p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 text-sm'>
+          <div className='p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 text-sm'>
             {success}
           </div>
         )}
         <div className='space-y-3'>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>Novo e-mail</label>
+            <label className='text-sm text-slate-700'>Novo e-mail</label>
             <input
               type='email'
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500'
               placeholder='novo@email.com'
               disabled={loadingEmail}
             />
           </div>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>
+            <label className='text-sm text-slate-700'>
               Senha atual (pode ser solicitada)
             </label>
             <input
               type='password'
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500'
               placeholder='Sua senha'
               disabled={loadingEmail}
             />
@@ -215,7 +216,7 @@ export function SettingsPage({
           <button
             onClick={() => handleUpdateEmail()}
             disabled={loadingEmail}
-            className='w-full py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 text-white rounded-lg font-semibold transition-all active:scale-[0.99]'
+            className='w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-white disabled:text-slate-700 text-white rounded-lg font-semibold transition-all active:scale-[0.99]'
           >
             {loadingEmail ? 'Salvando...' : 'Salvar novo e-mail'}
           </button>
@@ -277,45 +278,45 @@ export function SettingsPage({
         onClose={() => setShowPasswordModal(false)}
       >
         {error && (
-          <div className='p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-200 text-sm'>
+          <div className='p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-800 text-sm'>
             {error}
           </div>
         )}
         {success && (
-          <div className='p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-100 text-sm'>
+          <div className='p-3 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-800 text-sm'>
             {success}
           </div>
         )}
         <div className='space-y-3'>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>Senha atual</label>
+            <label className='text-sm text-slate-700'>Senha atual</label>
             <input
               type='password'
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500'
               placeholder='Senha atual'
               disabled={loading}
             />
           </div>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>Nova senha</label>
+            <label className='text-sm text-slate-700'>Nova senha</label>
             <input
               type='password'
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500'
               placeholder='Nova senha'
               disabled={loading}
             />
           </div>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>Confirmar nova senha</label>
+            <label className='text-sm text-slate-700'>Confirmar nova senha</label>
             <input
               type='password'
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500'
               placeholder='Repita a senha'
               disabled={loading}
             />
@@ -323,7 +324,7 @@ export function SettingsPage({
           <button
             onClick={() => handleUpdatePassword()}
             disabled={loading}
-            className='w-full py-2.5 bg-blue-600 hover:bg-blue-500 disabled:bg-slate-700 disabled:text-slate-400 text-white rounded-lg font-semibold transition-all active:scale-[0.99]'
+            className='w-full py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:bg-white disabled:text-slate-700 text-white rounded-lg font-semibold transition-all active:scale-[0.99]'
           >
             {loading ? 'Salvando...' : 'Salvar nova senha'}
           </button>
@@ -380,31 +381,31 @@ export function SettingsPage({
         onClose={() => setShowDeleteModal(false)}
       >
         {error && (
-          <div className='p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-200 text-sm'>
+          <div className='p-3 rounded-lg border border-red-500/40 bg-red-500/10 text-red-800 text-sm'>
             {error}
           </div>
         )}
         <div className='space-y-3'>
-          <p className='text-sm text-slate-300'>
+          <p className='text-sm text-slate-700'>
             Isso apaga sua conta e seus dados deste dispositivo.
           </p>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>Digite EXCLUIR</label>
+            <label className='text-sm text-slate-700'>Digite EXCLUIR</label>
             <input
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500'
               placeholder='EXCLUIR'
               disabled={loading}
             />
           </div>
           <div className='space-y-1'>
-            <label className='text-sm text-slate-300'>Senha atual (pode ser solicitada)</label>
+            <label className='text-sm text-slate-700'>Senha atual (pode ser solicitada)</label>
             <input
               type='password'
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className='w-full px-4 py-2.5 bg-slate-800 border border-slate-700 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-red-500'
+              className='w-full px-4 py-2.5 bg-white border border-slate-200 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-red-500'
               placeholder='Senha'
               disabled={loading}
             />
@@ -412,7 +413,7 @@ export function SettingsPage({
           <button
             onClick={() => handleDelete()}
             disabled={loading || confirmText !== 'EXCLUIR'}
-            className='w-full py-2.5 bg-red-600 hover:bg-red-500 disabled:bg-slate-700 disabled:text-slate-400 text-white rounded-lg font-semibold transition-all active:scale-[0.99]'
+            className='w-full py-2.5 bg-red-600 hover:bg-red-500 disabled:bg-white disabled:text-slate-700 text-white rounded-lg font-semibold transition-all active:scale-[0.99]'
           >
             {loading ? 'Excluindo...' : 'Excluir permanentemente'}
           </button>
@@ -453,8 +454,8 @@ export function SettingsPage({
         <div
           className='h-12 w-12 rounded-2xl flex items-center justify-center'
           style={{
-            background: 'rgba(184, 255, 44, 0.14)',
-            border: '1px solid rgba(184, 255, 44, 0.4)',
+            background: 'rgba(124, 205, 42, 0.14)',
+            border: '1px solid rgba(124, 205, 42, 0.4)',
             color: 'var(--accent)'
           }}
         >
@@ -471,6 +472,7 @@ export function SettingsPage({
       </div>
 
       <div className='space-y-6'>
+        <AppUpdate />
         <div>
           <p
             className='text-[11px] font-semibold uppercase tracking-[0.2em] mb-2'
@@ -491,8 +493,8 @@ export function SettingsPage({
                 <div
                   className='h-10 w-10 rounded-xl flex items-center justify-center'
                   style={{
-                    background: 'rgba(184, 255, 44, 0.14)',
-                    border: '1px solid rgba(184, 255, 44, 0.4)',
+                    background: 'rgba(124, 205, 42, 0.14)',
+                    border: '1px solid rgba(124, 205, 42, 0.4)',
                     color: 'var(--accent)'
                   }}
                 >
@@ -506,10 +508,10 @@ export function SettingsPage({
                 </div>
               </div>
               <span
-                className='px-3 py-1 rounded-full text-sm font-semibold tabular-nums'
+                className='px-3 py-1 rounded-full text-sm font-semibold tabular-nums whitespace-nowrap'
                 style={{
-                  background: 'rgba(184, 255, 44, 0.18)',
-                  border: '1px solid rgba(184, 255, 44, 0.5)',
+                  background: 'rgba(124, 205, 42, 0.18)',
+                  border: '1px solid rgba(124, 205, 42, 0.5)',
                   color: 'var(--accent)'
                 }}
               >
@@ -546,7 +548,7 @@ export function SettingsPage({
                 </div>
               </div>
               <span
-                className='px-3 py-1 rounded-full text-sm font-semibold tabular-nums'
+                className='px-3 py-1 rounded-full text-sm font-semibold tabular-nums whitespace-nowrap'
                 style={{
                   background: 'var(--surface-2)',
                   border: '1px solid var(--border)',
@@ -670,8 +672,8 @@ export function SettingsPage({
                 <div
                   className='h-10 w-10 rounded-xl flex items-center justify-center'
                   style={{
-                    background: 'rgba(184, 255, 44, 0.14)',
-                    border: '1px solid rgba(184, 255, 44, 0.4)',
+                    background: 'rgba(124, 205, 42, 0.14)',
+                    border: '1px solid rgba(124, 205, 42, 0.4)',
                     color: 'var(--accent)'
                   }}
                 >
@@ -703,8 +705,8 @@ export function SettingsPage({
                 <div
                   className='h-10 w-10 rounded-xl flex items-center justify-center'
                   style={{
-                    background: 'rgba(184, 255, 44, 0.14)',
-                    border: '1px solid rgba(184, 255, 44, 0.4)',
+                    background: 'rgba(124, 205, 42, 0.14)',
+                    border: '1px solid rgba(124, 205, 42, 0.4)',
                     color: 'var(--accent)'
                   }}
                 >
@@ -744,7 +746,7 @@ export function SettingsPage({
                   <Trash2 size={18} />
                 </div>
                 <div className='min-w-0'>
-                  <p className='text-sm font-semibold text-rose-200'>Excluir conta</p>
+                  <p className='text-sm font-semibold text-rose-800'>Excluir conta</p>
                   <p className='text-xs' style={{ color: 'var(--muted)' }}>
                     Remove seus dados...
                   </p>

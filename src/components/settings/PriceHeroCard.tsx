@@ -9,7 +9,7 @@ type PriceHeroCardProps = {
 export function PriceHeroCard({ valueLabel, subtitle, onEdit }: PriceHeroCardProps) {
   return (
     <div
-      className='relative overflow-hidden rounded-2xl border border-slate-800 bg-gradient-to-br from-slate-900/90 via-slate-900 to-slate-950 shadow-[0_10px_40px_-25px_rgba(0,0,0,0.8)]'
+      className='relative overflow-hidden rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900/90 via-slate-900 to-slate-950 shadow-[0_10px_40px_-25px_rgba(0,0,0,0.8)]'
       style={{
         background: 'linear-gradient(135deg, rgba(17,24,39,0.9), rgba(12,17,30,0.95))',
         borderColor: 'var(--border)',
@@ -22,11 +22,11 @@ export function PriceHeroCard({ valueLabel, subtitle, onEdit }: PriceHeroCardPro
           <p className='text-[11px] uppercase tracking-[0.08em] font-semibold text-slate-500'>
             {'Pre\u00e7o atual'}
           </p>
-          <div className='mt-1 text-3xl font-bold text-white leading-tight' style={{ color: 'var(--text)' }}>
+          <div className='mt-1 text-3xl font-bold text-slate-800 leading-tight' style={{ color: 'var(--text)' }}>
             {valueLabel}
           </div>
           {subtitle && (
-            <p className='text-sm text-slate-400 mt-1' style={{ color: 'var(--muted)' }}>
+            <p className='text-sm text-slate-700 mt-1' style={{ color: 'var(--muted)' }}>
               {subtitle}
             </p>
           )}

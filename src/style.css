@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
 body {
-  background-color: #020617;
+  background-color: var(--bg);
   /* slate-950 */
-  color: #f8fafc;
+  color: var(--text);
   /* slate-50 */
   font-family: 'DM Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   -webkit-tap-highlight-color: transparent;
@@ -40,11 +40,11 @@ select {
 }
 
 .custom-scrollbar::-webkit-scrollbar-track {
-  background: #1e293b;
+  background: var(--surface-2);
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #475569;
+  background: #b0c5ba;
   border-radius: 3px;
 }
 

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 120">
+<circle fill="#ffd892" cx="332" cy="40" r="22"/>
+<path fill="#ffffff" opacity=".82" d="M233 32q2-6 9-6a10 10 0 0 1 19 0q9-1 11 6M307 48q2-6 9-5a8 8 0 0 1 15 0q8 0 9 5"/>
+<path fill="#acd7b9" d="M0 120Q80 79 165 87T290 74Q354 44 380 55V120"/>
+<path fill="#78ba94" d="M0 120Q90 106 173 83Q251 64 380 107V120"/>
+<path fill="#458d70" d="M90 120Q240 95 380 69V120"/>
+<path fill="#23674f" d="M194 120Q329 85 380 92V120"/>
+<path fill="#fff4da" d="M262 73v-9l11-10 12 10v10z"/>
+<path fill="#efd2a6" d="M285 64h22v13l-22-3z"/>
+<path fill="#b85b3c" d="M258 65l14-13h25l14 13h-27l-11-9-10 9z"/>
+<path fill="#7a4634" d="M269 73v-8h7v8zm22-5h5v5h-5z"/>
+<g fill="#28684f"><ellipse cx="248" cy="61" rx="5" ry="13"/><ellipse cx="239" cy="65" rx="4" ry="9"/><ellipse cx="355" cy="57" rx="7" ry="17"/><ellipse cx="368" cy="62" rx="5" ry="11"/></g>
+<path fill="none" stroke="#fff0c7" stroke-width="2" d="M315 91l65-10m-65 15 65-10m-61 1v12m14-14v12m14-15v12m14-14v12m14-14v12"/>
+</svg>

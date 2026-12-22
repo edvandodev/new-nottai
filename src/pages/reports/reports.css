@@ -1,0 +1,51 @@
+.reports {font-variant-numeric:tabular-nums}
+.reports h1 {margin-bottom:6px}
+.period {margin-top:-5px;border-radius:16px}
+.period>div,.period button,.reports h3,.projection h2,.projection label,.projection label span,.switch-view {display:flex;align-items:center;gap:7px}
+.period>div {justify-content:space-between;padding:4px;color:var(--accent);font-weight:700}
+.period button,.switch-view button {min-width:44px;min-height:44px;justify-content:center;border-radius:12px}
+.period .month-grid {display:grid;grid-template-columns:repeat(4,1fr);padding:8px}
+.reports [aria-pressed=true] {background:var(--accent);color:white}
+.report-totals {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.report-totals section {padding:15px 12px;display:flex;flex-direction:column;overflow-wrap:anywhere}
+.reports h3,.compare,.projection small {font-size:12px;color:var(--muted)}
+.reports h3 {font-weight:600}
+.reports h3 svg {color:var(--accent)}
+.report-totals section>strong {font-size:clamp(17px,4.8vw,25px);letter-spacing:-.04em;padding:9px 0;flex:1}
+.compare {border-top:1px solid var(--border);padding-top:9px}
+.compare span {display:block;margin-bottom:3px}
+.compare b {display:inline-block;background:#ddf6e9;color:#076247;margin-left:5px;border-radius:6px;padding:2px 4px;font-size:11px}
+.compare .negative {background:#fff0ec;color:#af4237}
+.projection {background:#dff3e7;border-radius:16px;padding:0 14px;color:#124e3b;font-size:13px}
+.projection summary {display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:2px 7px;padding:11px 0;cursor:pointer;list-style:none}
+.projection summary::-webkit-details-marker {display:none}
+.projection summary span {display:flex;align-items:center;gap:6px;font-weight:600}
+.projection summary strong {font-size:18px;letter-spacing:-.035em}
+.projection summary small {grid-column:1/-1;margin:0}
+.projection[open] summary>svg {transform:rotate(180deg)}
+.projection[open] {padding-bottom:12px}
+.projection label {justify-content:space-between;padding-top:10px;border-top:1px solid #bfdfcd;font-weight:600}
+.projection label span {background:white;padding:0 12px;border-radius:12px;white-space:nowrap}
+.projection input {min-width:0;width:78px;height:44px;font-size:16px}
+.projection small {display:block;margin-top:12px;color:#365e50}
+.projection button {padding-top:12px;text-decoration:underline}
+.switch-view {background:white;border:1px solid var(--border);border-radius:14px;padding:3px;gap:2px}
+.switch-view button {font-size:12px;font-weight:600;padding:0 10px;min-height:38px}
+.sales-list {overflow:hidden}
+.sales-list>button,.sales-list>div {display:grid;width:100%;align-items:center;text-align:right;grid-template-columns:1fr .85fr 1.3fr;gap:4px;padding:16px 12px;font-size:13px;overflow-wrap:anywhere}
+.sales-list strong {text-align:left}
+.sales-list span {color:var(--muted)}
+.sales-list>*+* {border-top:1px solid var(--border)}
+.sales-list [aria-current=true] {background:#e3f4eb;color:var(--accent)}
+@media(max-width:365px){.report-totals section{padding:12px 8px}.reports h3{gap:3px}.sales-list>button,.sales-list>div{font-size:12px}}
+
+.sales-chart {min-width:0;padding:16px 12px}
+.chart-summary {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px}
+.chart-summary span {background:var(--surface-2);color:var(--muted);border-radius:12px;font-size:12px;padding:6px 9px}
+.chart-summary b {color:var(--accent)}
+.chart-plot {display:grid;grid-template-columns:repeat(12,minmax(46px,1fr));overflow-x:auto;margin-top:18px;scrollbar-width:thin;scrollbar-color:#85baa5 var(--surface-2)}
+.chart-plot button {display:grid;justify-items:center;gap:8px;padding:4px 0 10px;color:var(--muted);font-size:12px;font-weight:600;outline-offset:-2px}
+.chart-plot button[aria-pressed=true] {background:transparent;color:var(--accent);font-weight:700}
+.bar-track {display:flex;align-items:end;width:65%;height:148px;border-radius:7px;background:#f1f6f3;overflow:hidden}
+.bar-track span {width:100%;background:#a5cabb;border-radius:7px 7px 0 0}
+.chart-plot [aria-pressed=true] .bar-track span {background:var(--accent)}

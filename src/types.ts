@@ -12,7 +12,6 @@ export type Client = {
   deviceId?: string
 }
 
-export type PaymentStatus = 'PRAZO' | 'AVISTA'
 
 export type Sale = {
   id: string

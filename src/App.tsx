@@ -128,7 +128,14 @@ function App() {
   }
 
   // Navigation State
-  const [activeTab, setActiveTab] = useState<TabState>('CLIENTS')
+  const inProfile = location.pathname.startsWith('/reproducao/')
+  const [tab, selectTab] = useState<TabState>(inProfile ? 'REPRODUCTION' : 'CLIENTS')
+  const activeTab = inProfile ? 'REPRODUCTION' : tab
+  const setActiveTab = (next: TabState) => {
+    if (inProfile) navigate('/', {replace: true})
+    selectTab(next)
+    window.scrollTo(0, 0)
+  }
   const [isClientDetailsView, setIsClientDetailsView] = useState(false)
   const [isMinimalHeaderScrolled, setIsMinimalHeaderScrolled] =
     useState(false)
@@ -321,7 +328,7 @@ function App() {
 
     return () => {
       cancelled = true
-      cleanup?.()
+      if (cleanup) cleanup()
     }
   }, [authReady, user, retryTick])
 
@@ -618,7 +625,7 @@ function App() {
     register()
 
     return () => {
-      backHandler?.remove?.()
+      if (backHandler) backHandler.remove()
     }
   }, [
     activeTab,
@@ -1107,14 +1114,14 @@ function App() {
   const renderVerificationBanner = () => {
     if (!user || user.emailVerified || user.isAnonymous) return null
     return (
-      <div className='mx-4 mt-3 mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-100 px-4 py-3 flex flex-col gap-2'>
+      <div className='mx-4 mt-3 mb-2 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 px-4 py-3 flex flex-col gap-2'>
         <div className='flex items-center justify-between gap-2'>
           <p className='text-sm font-semibold'>{'E-mail n\u00e3o verificado'}</p>
-          <span className='text-xs text-amber-200/80'>
+          <span className='text-xs text-amber-800/80'>
             {user.email || 'Sem e-mail'}
           </span>
         </div>
-        <p className='text-xs text-amber-100/80'>
+        <p className='text-xs text-amber-800/80'>
           {'Verifique seu e-mail para liberar todos os recursos.'}
         </p>
         <div className='flex flex-wrap gap-2'>
@@ -1128,7 +1135,7 @@ function App() {
           <button
             onClick={handleCheckVerification}
             disabled={isCheckingVerification}
-            className='px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 border border-slate-600 text-white disabled:opacity-60'
+            className='px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-200 text-slate-800 disabled:opacity-60'
           >
             {isCheckingVerification ? 'Checando...' : 'J\u00e1 verifiquei'}
           </button>
@@ -1225,24 +1232,17 @@ function App() {
   const renderHeader = () => { return null }
 
   const navItemBase =
-    'relative flex flex-col items-center justify-center w-16 h-16 transition-all duration-300 group'
-  const navIndicator =
-    'absolute -top-2 w-8 h-1 rounded-b-full animate-fade-in'
-  const navActive = 'font-semibold'
-  const navInactive = 'opacity-80 hover:opacity-100'
-  const navActiveStyle = { color: 'var(--accent, var(--primary, #b8ff2c))' }
+    'relative flex flex-col items-center justify-center flex-1 min-w-0 h-15 transition-all duration-300 group'
+  const navActive = 'nav-selected font-semibold'
+  const navInactive = 'hover:opacity-100'
+  const navActiveStyle = { color: 'white' }
   const navInactiveStyle = { color: 'var(--muted, #94a3b8)' }
 
   const renderBottomNav = () => (
     <div
-      className='fixed bottom-0 left-0 right-0 z-40 rounded-t-[2.2rem] px-3 pb-6 pt-3'
-      style={{
-        background: 'var(--surface, #0b1221)',
-        borderTop: '1px solid var(--border, #1e293b)',
-        boxShadow: '0 -12px 30px -22px rgba(0, 0, 0, 0.55)'
-      }}
+      className='fixed z-40 app-nav'
     >
-      <div className='flex items-center justify-between gap-2 max-w-lg mx-auto w-full px-4'>
+      <div className='flex items-center justify-between max-w-lg mx-auto w-full'>
         <button
           onClick={() => {
             setActiveTab('CLIENTS')
@@ -1255,15 +1255,7 @@ function App() {
           }`}
           style={activeTab === 'CLIENTS' ? navActiveStyle : navInactiveStyle}
         >
-          {activeTab === 'CLIENTS' && (
-            <span
-              className={navIndicator}
-              style={{
-                background: 'var(--accent, var(--primary, #b8ff2c))',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.35)'
-              }}
-            />
-          )}
+
           <Users
             size={24}
             strokeWidth={activeTab === 'CLIENTS' ? 2.5 : 1.5}
@@ -1284,15 +1276,7 @@ function App() {
           }`}
           style={activeTab === 'PAYMENTS' ? navActiveStyle : navInactiveStyle}
         >
-          {activeTab === 'PAYMENTS' && (
-            <span
-              className={navIndicator}
-              style={{
-                background: 'var(--accent, var(--primary, #b8ff2c))',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.35)'
-              }}
-            />
-          )}
+
           <CustomPaymentIcon
             size={24}
             className='mb-1 transition-transform group-active:scale-90'
@@ -1312,15 +1296,7 @@ function App() {
           }`}
           style={activeTab === 'REPORTS' ? navActiveStyle : navInactiveStyle}
         >
-          {activeTab === 'REPORTS' && (
-            <span
-              className={navIndicator}
-              style={{
-                background: 'var(--accent, var(--primary, #b8ff2c))',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.35)'
-              }}
-            />
-          )}
+
           <BarChart3
             size={24}
             strokeWidth={activeTab === 'REPORTS' ? 2.5 : 1.5}
@@ -1339,15 +1315,7 @@ function App() {
           className={`${navItemBase} ${activeTab === 'REPRODUCTION' ? navActive : navInactive}`}
           style={activeTab === 'REPRODUCTION' ? navActiveStyle : navInactiveStyle}
         >
-          {activeTab === 'REPRODUCTION' && (
-            <span
-              className={navIndicator}
-              style={{
-                background: 'var(--accent, var(--primary, #b8ff2c))',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.35)'
-              }}
-            />
-          )}
+
           <ReproductionIcon
             size={24}
             className='mb-1 transition-transform group-active:scale-90'
@@ -1365,15 +1333,7 @@ function App() {
           className={`${navItemBase} ${activeTab === 'SETTINGS' ? navActive : navInactive}`}
           style={activeTab === 'SETTINGS' ? navActiveStyle : navInactiveStyle}
         >
-          {activeTab === 'SETTINGS' && (
-            <span
-              className={navIndicator}
-              style={{
-                background: 'var(--accent, var(--primary, #b8ff2c))',
-                boxShadow: '0 2px 12px rgba(0, 0, 0, 0.35)'
-              }}
-            />
-          )}
+
           <SettingsIcon
             size={24}
             strokeWidth={activeTab === 'SETTINGS' ? 2.5 : 1.5}
@@ -1393,8 +1353,8 @@ function App() {
 
   if (!authReady) {
     return (
-      <div className='min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center'>
-        <span className='animate-pulse text-slate-300'>Carregando...</span>
+      <div className='min-h-screen bg-white text-slate-700 flex items-center justify-center'>
+        <span className='animate-pulse text-slate-700'>Carregando...</span>
       </div>
     )
   }
@@ -1405,8 +1365,8 @@ function App() {
 
   if (!dataReady && !dataError) {
     return (
-      <div className='min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center'>
-        <span className='animate-pulse text-slate-300'>
+      <div className='min-h-screen bg-white text-slate-700 flex items-center justify-center'>
+        <span className='animate-pulse text-slate-700'>
           Preparando sua conta...
         </span>
       </div>
@@ -1415,17 +1375,17 @@ function App() {
 
   if (dataError) {
     return (
-      <div className='min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center px-6 text-center space-y-4'>
+      <div className='min-h-screen bg-white text-slate-700 flex items-center justify-center px-6 text-center space-y-4'>
         <div className='space-y-2'>
-          <h1 className='text-xl font-bold text-white'>Erro ao preparar conta</h1>
-          <p className='text-slate-300 text-sm'>{dataError}</p>
+          <h1 className='text-xl font-bold text-slate-800'>Erro ao preparar conta</h1>
+          <p className='text-slate-700 text-sm'>{dataError}</p>
         </div>
         <button
           onClick={() => {
             setDataError(null)
             setRetryTick((n) => n + 1)
           }}
-          className='px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold transition-all active:scale-[0.99]'
+          className='px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-all active:scale-[0.99]'
         >
           Tentar novamente
         </button>

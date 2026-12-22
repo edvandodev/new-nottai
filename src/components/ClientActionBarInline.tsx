@@ -33,10 +33,7 @@ export function ClientActionBarInline({
         className={`${baseButton} ${interactive} flex-[1.1] min-w-[0]`}
         style={{
           background:
-            'linear-gradient(135deg, var(--primary, #2373ff), #1f5cc8)',
-          color: '#ffffff',
-          boxShadow: '0 10px 30px -16px rgba(35, 115, 255, 0.6)',
-          border: '1px solid rgba(71, 123, 255, 0.45)'
+            'var(--lime-panel)', color: 'var(--text)', border: 'none'
         }}
       >
         <Plus size={18} strokeWidth={2.6} className='shrink-0' />
@@ -62,7 +59,7 @@ export function ClientActionBarInline({
                 background: 'var(--accent, #bcff38)',
                 color: 'var(--accent-ink, #0c1014)',
                 border: '1px solid var(--accent, #bcff38)',
-                boxShadow: '0 12px 30px -18px rgba(188, 255, 56, 0.65)'
+                boxShadow: '0 12px 30px -18px rgba(124, 205, 42, 0.65)'
               }
         }
       >
@@ -81,7 +78,7 @@ export function ClientActionBarInline({
         style={{
           background: 'rgba(255,255,255,0.04)',
           border: '1.5px solid rgba(170,190,210,0.35)',
-          color: 'rgba(170,190,210,0.85)'
+          color: 'var(--muted)'
         }}
       >
         <FileText size={26} strokeWidth={2.2} className='shrink-0' />
