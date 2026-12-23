@@ -1,3 +1,5 @@
+import { notify, ask } from '@/components/feedback'
+import { calvingIntervals } from './intervals'
 import { useLocation, useNavigate, useMatch } from 'react-router-dom'
 import { ChevronLeft, ZoomIn, ZoomOut, Trash2, ArrowLeft, ChevronRight, Images, SlidersHorizontal } from 'lucide-react'
 import './herd.css'
@@ -557,13 +559,14 @@ function CowProfile({
 
   const handleRemovePhotoFromViewer = async () => {
     if ((photoViewer.type === 'cow' || !photoViewer.src) && cow?.photoDataUrl) {
+      if (!await ask('Remover a foto do perfil de '+cow.name+'?', 'Remover foto')) return
       await offlineWrites.saveCow({ ...cow, photoDataUrl: null })
       if (photoViewer.type === 'cow') closePhotoViewer()
       showToast('Foto removida')
       return
     }
     if (!photoViewer.event?.photoDataUrl) return
-    const confirmRemove = window.confirm('Remover a foto deste parto?')
+    const confirmRemove = await ask('Remover esta foto? O registro do parto será mantido.', 'Remover foto')
     if (!confirmRemove) return
     await updateEventPhoto(photoViewer.event, null)
     closePhotoViewer()
@@ -605,7 +608,7 @@ function CowProfile({
   }
 
   const handleDeleteEvent = async (ev: CalvingEvent) => {
-    const confirmed = window.confirm('Excluir este parto?')
+    const confirmed = await ask('Excluir o parto de '+formatDateBR(ev.date)+' e suas fotos? Esta ação é permanente.')
     if (!confirmed) return
     setDeletingEventId(ev.id)
     try {
@@ -636,8 +639,7 @@ function CowProfile({
   const handleRemovePhotoFromEvent = async (event: CalvingEvent, index: number) => {
     const photos = getEventPhotos(event)
     if (!photos.length) return
-    const confirmRemove = window.confirm('Remover esta foto?')
-    if (!confirmRemove) return
+    // The gallery has its own inline confirmation.
     const nextPhotos = photos.filter((_, idx) => idx !== index)
     const nextEvent = { ...event, photos: nextPhotos, photoDataUrl: nextPhotos[0] ?? null }
     try {
@@ -650,6 +652,7 @@ function CowProfile({
     }
   }
 
+  const intervals = calvingIntervals(events)
   const lastEvent = events[0] || null
   const breedLabel = cow?.breed || cow?.raca
   const handleAvatarClick = () => {
@@ -682,6 +685,10 @@ function CowProfile({
           <div>Último parto<strong>{lastEvent ? formatDateBR(lastEvent.date) : '—'}</strong></div>
           <div>Desde o parto<strong>{lastEvent ? formatTimeSince(lastEvent.date) : '—'}</strong></div>
         </div>
+        {intervals.latest ? <div className="birth-intervals">
+          <div>Último intervalo<strong>{intervals.latest} dias</strong></div>
+          <div>Média entre partos<strong>{intervals.average} dias</strong></div>
+        </div> : <p className="mt-3 text-xs text-neutral-500">O intervalo aparece após dois partos em datas diferentes.</p>}
       </section>
       <div className="section-heading">
         <h2>Histórico de partos</h2>
@@ -696,6 +703,7 @@ function CowProfile({
             <div className="row-info"><strong>{sexLabel(ev.sex)}</strong><small>{formatDateBR(ev.date)} · {formatTimeSince(ev.date)}</small></div>
             <button className="round-action" aria-label={'Opções do parto de '+formatDateBR(ev.date)} onClick={()=>setActiveEventMenu(ev)}><MoreVertical size={19}/></button>
           </div>
+          {intervals.previous(ev.date) && <p className="interval-note">{intervals.previous(ev.date)} dias desde o parto anterior</p>}
           <button className={photos.length ? "album" : "add-photo"} onClick={()=>setGalleryEvent(ev)}>
             {photos.length ? <>
               <img loading={i ? 'lazy':'eager'} src={photos[0]} alt={'Parto de '+cow.name+' em '+formatDateBR(ev.date)}/>
@@ -1010,7 +1018,7 @@ function CalvingGalleryModal({
       setActiveIndex(photos.length)
     } catch (e) {
       console.error('Falha ao adicionar foto do parto', e)
-      alert('Não foi possível adicionar a foto. Tente novamente.')
+      notify('Não foi possível adicionar a foto. Tente novamente.')
     }
   }
 
@@ -1021,7 +1029,7 @@ function CalvingGalleryModal({
       setActiveIndex((current) => Math.max(0, Math.min(current, photos.length - 2)))
     } catch (e) {
       console.error('Falha ao remover foto do parto', e)
-      alert('Não foi possível remover a foto.')
+      notify('Não foi possível remover a foto.')
     }
   }
 
@@ -1471,7 +1479,7 @@ function CalvingModal({
     } catch (e) {
       console.error('Falha ao preparar imagem', e)
       const reason = e instanceof Error && e.message ? ` Detalhe: ${e.message}` : ''
-      alert(`Não foi possível carregar a imagem. Tente outra foto ou tire uma foto agora.${reason}`)
+      notify(`Não foi possível carregar a imagem. Tente outra foto ou tire uma foto agora.${reason}`)
     }
   }
 

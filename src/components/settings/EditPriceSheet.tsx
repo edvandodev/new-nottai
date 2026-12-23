@@ -1,3 +1,5 @@
+import { MoneyInput } from '@/components/MoneyInput'
+import { money, parseCents } from '@/services/money'
 import React, { useEffect, useState } from 'react'
 import { X } from 'lucide-react'
 
@@ -16,32 +18,18 @@ export function EditPriceSheet({
   onSave,
   title
 }: EditPriceSheetProps) {
-  const [inputDigits, setInputDigits] = useState<string>('')
-  const [cents, setCents] = useState<number>(0)
+  const [amount,setAmount] = useState('')
+  const cents = parseCents(amount)
   const [initialCents, setInitialCents] = useState<number>(0)
   const [error, setError] = useState<string | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
 
-  const formatCentsToBRL = (value: number) => {
-    const safeValue = Number.isFinite(value) ? Math.max(0, value) : 0
-    return `R$ ${Number(safeValue / 100).toLocaleString('pt-BR', {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    })}`
-  }
-
-  const parseDigitsToCents = (digits: string) => {
-    const parsed = parseInt(digits || '0', 10)
-    return Number.isFinite(parsed) ? parsed : 0
-  }
-
   useEffect(() => {
     if (!open) return
     const nextInitial = Math.max(0, Math.round((initialValue ?? 0) * 100))
     setInitialCents(nextInitial)
-    setCents(nextInitial)
-    setInputDigits(nextInitial > 0 ? String(nextInitial) : '')
+    setAmount(nextInitial ? money(nextInitial) : '')
     setError(null)
     setIsSaving(false)
   }, [open, initialValue])
@@ -52,20 +40,9 @@ export function EditPriceSheet({
     return () => window.clearTimeout(timer)
   }, [toast])
 
-  const handleChange = (nextValue: string) => {
-    const digits = nextValue.replace(/\D/g, '')
-    setInputDigits(digits)
-    setCents(parseDigitsToCents(digits))
+  const handleIncrement = (increment:number) => {
     setError(null)
-  }
-
-  const handleIncrement = (increment: number) => {
-    setError(null)
-    setCents((prev) => {
-      const next = Math.max(0, prev + increment)
-      setInputDigits(next === 0 ? '' : String(next))
-      return next
-    })
+    setAmount(money(cents+increment))
   }
 
   const handleSave = async () => {
@@ -80,7 +57,7 @@ export function EditPriceSheet({
     try {
       setIsSaving(true)
       await onSave(cents / 100)
-      setToast('Pre\u00e7o padr\u00e3o atualizado')
+      setToast('Preço por litro atualizado.')
       onClose()
     } catch (err) {
       setError('N\u00e3o foi poss\u00edvel salvar. Tente novamente.')
@@ -89,7 +66,6 @@ export function EditPriceSheet({
     }
   }
 
-  const formattedValue = inputDigits === '' ? '' : formatCentsToBRL(cents)
   const isSaveDisabled = isSaving || cents <= 0 || cents === initialCents
   const heading = title ? title.replace('Pre\u00e7o', 'Editar pre\u00e7o') : 'Editar pre\u00e7o padr\u00e3o'
 
@@ -156,13 +132,8 @@ export function EditPriceSheet({
                 <label className='text-sm font-medium' style={{ color: 'var(--muted)' }}>
                   Valor (R$/L)
                 </label>
-                <input
-                  type='text'
-                  inputMode='numeric'
-                  pattern='[0-9]*'
-                  value={formattedValue}
-                  onChange={(e) => handleChange(e.target.value)}
-                  placeholder='R$ 0,00'
+                <MoneyInput aria-label="Valor por litro"
+                  value={amount} onValue={v=>{setAmount(v);setError(null)}}
                   className='w-full px-4 py-3 rounded-2xl text-lg font-semibold tracking-tight focus:outline-none'
                   style={{
                     background: 'var(--surface-2)',
@@ -188,7 +159,7 @@ export function EditPriceSheet({
                       color: 'var(--text)'
                     }}
                   >
-                    {`+${formatCentsToBRL(increment).replace('R$ ', '')}`}
+                    {`+${money(increment)}`}
                   </button>
                 ))}
               </div>

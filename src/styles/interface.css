@@ -1,0 +1,70 @@
+
+/* Keep date, text and price controls consistent without resizing embedded icons. */
+:where(input,select,textarea) {font:inherit;color:var(--text);max-width:100%;min-width:0;accent-color:#568d22}
+input:not([type=file],[type=hidden],[type=checkbox],[type=radio],[type=range],[type=color]),select,textarea {
+  font-size:16px;
+  transition:box-shadow .18s,border-color .18s,background-color .18s
+}
+input:focus-visible,select:focus-visible,textarea:focus-visible {
+  outline:2px solid #679c25!important;outline-offset:2px;box-shadow:0 0 0 5px #baff642f
+}
+input[aria-invalid=true],select[aria-invalid=true] {outline:2px solid var(--danger)!important}
+input::placeholder,textarea::placeholder {color:#70736d}
+input.w-full:not([type=file],[type=hidden],[type=checkbox],[type=radio]),select.w-full,textarea,.money-field {
+  min-height:46px;border-radius:15px;background-color:var(--surface-2);color:var(--text);border:1px solid var(--border)
+}
+select:not([multiple]) {min-height:42px;border-radius:14px;cursor:pointer}
+.herd .section-heading select {padding-left:4px;padding-right:20px;font-size:13px}
+select.w-full.appearance-none {padding-left:36px;padding-right:28px}
+button:disabled {cursor:default}
+button:focus-visible {outline-offset:2px}
+.category-options button,.cost-row span {overflow-wrap:anywhere}
+.expense-editor .category-options button {font-size:12px;min-height:44px;padding:6px 8px;gap:5px;line-height:1.25}
+.expense-editor .category-options {max-height:216px;overflow:auto;margin:12px 0;gap:6px}
+.expense-editor .category-options button svg {width:16px}
+.expense-editor .category-options button:last-child {border:1px dashed #96a583}
+.expense-editor .category-options button[aria-pressed=true] {border-color:transparent}
+.expense-editor small {display:block;margin-top:5px;color:var(--muted);font-weight:400}
+.expense-editor input.money-field {font-weight:600;font-size:18px}
+.birth-intervals {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:14px;background:#f1f8e8;border-radius:18px;padding:12px 4px;font-size:12px;color:#46632c}
+.birth-intervals strong {display:block;font-size:18px;color:#192710;letter-spacing:-.04em}
+.birth-intervals div+div {border-left:1px solid #d1e0c5}
+.interval-note {color:var(--muted);font-size:12px;margin:-2px 0 12px 4px}
+.loading-shape {width:100%;max-width:672px;margin:auto;padding:calc(28px + env(safe-area-inset-top)) 16px 24px;display:grid;gap:14px}
+.loading-shape.compact {padding:0}
+.loading-row {display:flex;align-items:center;gap:14px;padding:16px;border-radius:20px;background:var(--surface)}
+.loading-title,.loading-panel,.loading-row>* {background:linear-gradient(105deg,#dfe2da 30%,#fafbf8 48%,#dfe2da 66%);background-size:260% 100%;border-radius:18px}
+.loading-title {height:30px;width:43%}
+.loading-panel {height:150px;border-radius:26px}
+.loading-row i {width:40px;height:40px;border-radius:50%}
+.loading-row span {height:14px;width:38%}
+.loading-row b {height:18px;width:22%;margin-left:auto}
+.app-notice,.sync-warning {display:block;font-size:14px;font-weight:500;border-radius:18px;padding:13px 18px}
+.app-notice {position:fixed;z-index:9999;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:max-content;max-width:min(90vw,460px);background:#191c16;color:white;box-shadow:0 8px 24px #0002;pointer-events:none}
+.sync-warning {background:#fff3d5;color:#784713;margin:12px auto;max-width:92%}
+.app-question {width:min(90%,390px);border:0;border-radius:26px;background:white;color:var(--text);margin:auto;padding:22px}
+.app-question::backdrop {background:#171c1266;backdrop-filter:blur(5px)}
+.app-question h2 {font-size:18px;font-weight:600;line-height:1.4}
+.app-question div {display:flex;gap:8px;margin-top:22px}
+.app-question button {flex:1;min-height:46px;border-radius:25px;background:var(--surface-2);font-size:14px;font-weight:600}
+.app-question button+button {background:var(--danger);color:white}
+.reports .chart-plot {margin-top:14px;scroll-snap-type:x proximity;scrollbar-width:none}
+.reports .chart-plot button {scroll-snap-align:center;position:relative}
+.reports .chart-plot button[aria-pressed=true]::after {content:"";position:absolute;bottom:1px;width:6px;height:6px;border-radius:50%;background:#72b421}
+.reports .chart-plot .bar-track {width:56%}
+.reports .chart-plot .bar-track span {background:linear-gradient(#afb5a6,#d5d9ce)}
+.reports .chart-plot button[aria-pressed=true] .bar-track span {background:linear-gradient(#bbff60,#77bd1d)}
+.reports .chart-summary span {font-size:13px;padding:8px 12px}
+@keyframes pageIn {from {opacity:.4;transform:translateY(6px)} to {opacity:1;transform:none}}
+@keyframes shimmer {to {background-position:-160% 0}}
+@media (prefers-reduced-motion:no-preference) {
+  .page-enter,.identity,.herd-list,.cost-hero,.expense-editor[open],.app-question[open] {animation:pageIn .2s ease-out}
+  .loading-title,.loading-panel,.loading-row>* {animation:shimmer 1.6s linear infinite}
+  .chart-plot .bar-track span {transition:height .3s ease-out}
+  .cost-gauge path {transition:stroke-dasharray .35s ease-out}
+  .cost-card svg circle {transition:cy .25s,r .2s}
+  button {transition:background-color .16s,color .16s,box-shadow .16s}
+}
+@media (prefers-reduced-motion:reduce) {
+  *,*::before,*::after {animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}

@@ -1,3 +1,4 @@
+import { Skeleton } from '../Skeleton'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, Share as ShareIcon, RotateCcw } from 'lucide-react'
 import { Document, Page } from 'react-pdf'
@@ -116,9 +117,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
             <Document
               key={`${pdfUrl}-${reloadTick}`}
               file={pdfUrl}
-              loading={
-                <p className='py-8 text-sm text-center text-slate-500'>{`Carregando ${docLabel}...`}</p>
-              }
+              loading={<Skeleton compact/>}
               onLoadSuccess={() => undefined}
               onLoadError={(err) => {
                 console.error('Erro ao carregar PDF', err)
@@ -146,7 +145,7 @@ export const ReceiptViewer: React.FC<ReceiptViewerProps> = ({
                 width={pageWidth || undefined}
                 renderAnnotationLayer={false}
                 renderTextLayer={false}
-                loading={<p className='py-8 text-sm text-center text-slate-500'>Carregando p\u00e1gina...</p>}
+                loading={<Skeleton compact/>}
               />
             </Document>
           </div>

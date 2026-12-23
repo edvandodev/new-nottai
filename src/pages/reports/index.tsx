@@ -77,7 +77,9 @@ function SalesChart({months, month, onSelect}: {
   onSelect: (month: number) => void
 }) {
   const plot = useRef<HTMLDivElement>(null)
-  const maximum = Math.max(...months.map(entry => entry.totalValue), 1)
+  const [volume,setVolume] = useState(false)
+  const metric = volume ? 'totalLiters' : 'totalValue'
+  const maximum = Math.max(...months.map(entry => entry[metric]), 1)
   const current = months[month]
 
   useLayoutEffect(() => {
@@ -92,17 +94,21 @@ function SalesChart({months, month, onSelect}: {
     return () => observer.disconnect()
   }, [month, months.length])
 
-  return <section className="paper sales-chart" aria-label="Valor das vendas por mês">
+  return <section className="paper sales-chart" aria-label={volume?'Litros vendidos por mês':'Valor das vendas por mês'}>
+    <div className="chart-choices">
+      <button aria-pressed={!volume} onClick={()=>setVolume(false)}>Faturamento</button>
+      <button aria-pressed={volume} onClick={()=>setVolume(true)}>Litros</button>
+    </div>
     <div className="chart-summary" aria-live="polite">
       <strong>{MONTHS_FULL[month]}</strong>
-      <span><b>{currency(current.totalValue)}</b> · {liters(current.totalLiters)}</span>
+      <span><b>{volume ? liters(current.totalLiters) : currency(current.totalValue)}</b> · {volume ? currency(current.totalValue) : liters(current.totalLiters)}</span>
     </div>
     <div ref={plot} className="chart-plot">
       {months.map((entry, i) => (
         <button key={i} aria-pressed={month === i} onClick={() => onSelect(i)}
           aria-label={[MONTHS_FULL[i], currency(entry.totalValue), liters(entry.totalLiters)].join(', ')}>
           <span className="bar-track">
-            <span style={{height: (entry.totalValue / maximum * 100) + '%'}} />
+            <span style={{height: (entry[metric] / maximum * 100) + '%'}} />
           </span>
           {MONTHS_SHORT[i]}
         </button>

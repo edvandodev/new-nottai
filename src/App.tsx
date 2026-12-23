@@ -1,3 +1,5 @@
+import { notify, ask } from '@/components/feedback'
+import { Skeleton } from './components/Skeleton'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
 import { App as CapacitorApp } from '@capacitor/app'
@@ -104,10 +106,49 @@ const base64ToBlob = (base64: string, mimeType: string) => {
 }
 
 function App() {
-  const navigate = useNavigate()
-  const location = useLocation()
   const [authReady, setAuthReady] = useState(false)
   const [user, setUser] = useState<AppUser | null>(null)
+  // Auth
+  useEffect(() => {
+    let isMounted = true
+    let receivedSession = false
+
+    const unsubscribe = authService.onAuthStateChange((nextUser) => {
+      if (!isMounted) return
+      receivedSession = true
+      setUser(nextUser)
+      setAuthReady(true)
+    })
+
+    ;(async () => {
+      try {
+        const current = await authService.getCurrentUser()
+        if (isMounted && !receivedSession) setUser(current)
+      } catch (error) {
+        console.error('Falha ao obter usuario atual', error)
+      } finally {
+        if (isMounted) setAuthReady(true)
+      }
+    })()
+
+    return () => {
+      isMounted = false
+      unsubscribe?.()
+    }
+  }, [])
+
+  return <React.Fragment key={user?.uid ?? 'signed-out'}>
+    <AccountApp user={user} setUser={setUser} authReady={authReady}/>
+  </React.Fragment>
+}
+
+function AccountApp({user,setUser,authReady}: {
+  user:AppUser|null
+  setUser:(value:AppUser|null)=>void
+  authReady:boolean
+}) {
+  const navigate = useNavigate()
+  const location = useLocation()
   const [dataReady, setDataReady] = useState(false)
   const [dataError, setDataError] = useState<string | null>(null)
   const [retryTick, setRetryTick] = useState(0)
@@ -249,32 +290,6 @@ function App() {
     authService.setLanguageToPortuguese().catch(() => undefined)
   }, [])
 
-  // Auth
-  useEffect(() => {
-    let isMounted = true
-
-    const unsubscribe = authService.onAuthStateChange((nextUser) => {
-      if (!isMounted) return
-      setUser(nextUser)
-    })
-
-    ;(async () => {
-      try {
-        const current = await authService.getCurrentUser()
-        if (isMounted) setUser(current)
-      } catch (error) {
-        console.error('Falha ao obter usuario atual', error)
-      } finally {
-        if (isMounted) setAuthReady(true)
-      }
-    })()
-
-    return () => {
-      isMounted = false
-      unsubscribe?.()
-    }
-  }, [])
-
   useEffect(() => {
     firestoreService.setUser(user?.uid ?? null)
     if (!user) {
@@ -297,7 +312,6 @@ function App() {
 
     const cleanupAuto = pendingQueue.startAutoProcessor()
     const run = async () => {
-      setDataReady(false)
       setDataError(null)
       firestoreService.setUser(user.uid)
       pendingQueue.processNow().catch(() => {})
@@ -474,9 +488,17 @@ function App() {
     if (!authReady || !user) return
 
     let cancelled = false
+    // Use the signed-in user's cached snapshots while bootstrap checks the server.
+    let hasPrices = false
+    let hasClients = false
+    const revealCache = () => {
+      if (hasPrices && hasClients) setDataReady(true)
+    }
     const unsubscribers = [
       firestoreService.listenToClients((remoteClients) => {
         if (cancelled) return
+        hasClients = true
+        revealCache()
         setClients((prev) =>
           mergeWithPending(remoteClients, prev, (c) => `client:${c.id}`)
         )
@@ -506,6 +528,8 @@ function App() {
       firestoreService.listenToPriceSettings((settings) => {
         if (cancelled) return
         if (settings) {
+          hasPrices = true
+          revealCache()
           setPriceSettings(settings)
         } else if (optimisticStore.isPending('settings:price')) {
           // keep optimistic
@@ -538,6 +562,8 @@ function App() {
     const register = async () => {
       if (!CapacitorApp?.addListener) return
       backHandler = await CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+        const question = document.querySelector<HTMLDialogElement>('dialog.app-question[open]')
+        if (question) return question.close()
         const editor = document.querySelector<HTMLDialogElement>('dialog.expense-editor[open]')
         if (editor) return editor.close()
         if (isNoteViewerOpen) {
@@ -608,7 +634,7 @@ function App() {
           CapacitorApp.exitApp()
         } else {
           setLastBackTime(now)
-          alert('Pressione voltar novamente para sair')
+          notify('Pressione voltar novamente para sair')
         }
       })
     }
@@ -670,10 +696,10 @@ function App() {
     try {
       setIsSendingVerification(true)
       await authService.sendEmailVerification()
-      alert('Enviamos um novo e-mail de verifica\u00e7\u00e3o (se existir uma conta).')
+      notify('Enviamos um novo e-mail de verifica\u00e7\u00e3o (se existir uma conta).')
     } catch (error) {
       console.error('Falha ao reenviar verificacao', error)
-      alert('N\u00e3o foi poss\u00edvel reenviar. Tente novamente.')
+      notify('N\u00e3o foi poss\u00edvel reenviar. Tente novamente.')
     } finally {
       setIsSendingVerification(false)
     }
@@ -685,15 +711,15 @@ function App() {
       const refreshed = await authService.reloadUser()
       setUser(refreshed)
       if (refreshed?.emailVerified) {
-        alert('E-mail verificado com sucesso!')
+        notify('E-mail verificado com sucesso!')
       } else {
-        alert(
+        notify(
           'Ainda n\u00e3o detectamos a verifica\u00e7\u00e3o. Tente novamente ap\u00f3s confirmar o e-mail.'
         )
       }
     } catch (error) {
       console.error('Falha ao checar verificacao', error)
-      alert('N\u00e3o foi poss\u00edvel verificar agora. Tente novamente.')
+      notify('N\u00e3o foi poss\u00edvel verificar agora. Tente novamente.')
     } finally {
       setIsCheckingVerification(false)
     }
@@ -722,8 +748,8 @@ function App() {
         const remote = await firestoreService.getClientById(editingClient.id)
         const remoteUpdatedAt = remote?.updatedAt ?? 0
         if (remoteUpdatedAt > (editingClientLoadedUpdatedAt || 0)) {
-          const confirmOverwrite = window.confirm(
-            'Esse cliente foi atualizado em outro dispositivo. Deseja sobrescrever mesmo assim?'
+          const confirmOverwrite = await ask(
+            'Este cliente foi alterado em outro dispositivo. Substituir as alterações?', 'Substituir'
           )
           if (!confirmOverwrite) {
             return
@@ -742,6 +768,7 @@ function App() {
       ...(avatar && { avatar })
     }
     await offlineWrites.saveClient(clientToSave as Client)
+    notify(editingClient ? 'Cliente atualizado.' : 'Cliente cadastrado.')
     setEditingClient(null)
     setEditingClientLoadedUpdatedAt(0)
     setIsClientModalOpen(false)
@@ -808,6 +835,7 @@ function App() {
       await offlineWrites.savePayment(payment, [newSale])
     }
 
+    notify('Venda salva.')
     setIsSaleModalOpen(false)
     setSelectedClientId(null)
   }
@@ -852,6 +880,7 @@ function App() {
       salesSnapshot: unpaidSales
     }
     await offlineWrites.savePayment(newPayment, salesToBePaid)
+    notify('Pagamento registrado.')
 
     setLastPaymentInfo({
       clientName: client.name,
@@ -885,7 +914,7 @@ function App() {
         }
       : lastPaymentInfo
     if (!info) {
-      alert('N\u00e3o h\u00e1 informa\u00e7\u00f5es para gerar o recibo.')
+      notify('N\u00e3o h\u00e1 informa\u00e7\u00f5es para gerar o recibo.')
       return
     }
 
@@ -915,7 +944,7 @@ function App() {
       if (!payment) setIsReceiptModalOpen(false)
     } catch (err) {
       console.error('Falha ao gerar comprovante', err)
-      alert('N\u00e3o foi poss\u00edvel gerar o comprovante.')
+      notify('N\u00e3o foi poss\u00edvel gerar o comprovante.')
     }
   }
 
@@ -978,10 +1007,10 @@ function App() {
         return
       }
 
-      alert('N\u00e3o foi poss\u00edvel compartilhar o comprovante.')
+      notify('N\u00e3o foi poss\u00edvel compartilhar o comprovante.')
     } catch (error) {
       console.error('Falha ao compartilhar comprovante', error)
-      alert('N\u00e3o foi poss\u00edvel compartilhar o comprovante.')
+      notify('N\u00e3o foi poss\u00edvel compartilhar o comprovante.')
     }
   }, [receiptFile, receiptShareInfo, receiptBlob, receiptUrl, resolvePdfBlob])
 
@@ -1013,7 +1042,7 @@ function App() {
         setIsNoteViewerOpen(true)
       } catch (error) {
         console.error('Falha ao preparar nota', error)
-        alert('N\u00e3o foi poss\u00edvel abrir a nota.')
+        notify('N\u00e3o foi poss\u00edvel abrir a nota.')
       }
     },
     [noteUrl, resolvePdfBlob, revokePdfObjectUrl]
@@ -1078,10 +1107,10 @@ function App() {
         return
       }
 
-      alert('N\u00e3o foi poss\u00edvel compartilhar a nota.')
+      notify('N\u00e3o foi poss\u00edvel compartilhar a nota.')
     } catch (error) {
       console.error('Falha ao compartilhar nota', error)
-      alert('N\u00e3o foi poss\u00edvel compartilhar a nota.')
+      notify('N\u00e3o foi poss\u00edvel compartilhar a nota.')
     }
   }, [noteFile, noteShareInfo, noteBlob, noteUrl, resolvePdfBlob])
   // --- Deletion Handlers exposed to pages ---
@@ -1345,29 +1374,10 @@ function App() {
     minimalHeaderActive && activeTab !== 'CLIENTS' ? 'pt-6' : ''
   const isFullBleedPage = false
 
-  if (!authReady) {
-    return (
-      <div className='min-h-screen bg-white text-slate-700 flex items-center justify-center'>
-        <span className='animate-pulse text-slate-700'>Carregando...</span>
-      </div>
-    )
-  }
-
-  if (!user) {
-    return <AuthPage />
-  }
-
-  if (!dataReady && !dataError) {
-    return (
-      <div className='min-h-screen bg-white text-slate-700 flex items-center justify-center'>
-        <span className='animate-pulse text-slate-700'>
-          Preparando sua conta...
-        </span>
-      </div>
-    )
-  }
-
-  if (dataError) {
+  if (!authReady) return <Skeleton/>
+  if (!user) return <AuthPage />
+  if (!dataReady && !dataError) return <Skeleton/>
+  if (dataError && !dataReady) {
     return (
       <div className='min-h-screen bg-white text-slate-700 flex items-center justify-center px-6 text-center space-y-4'>
         <div className='space-y-2'>
@@ -1392,8 +1402,11 @@ function App() {
     <>
       {renderHeader()}
       {renderVerificationBanner()}
-      <main
-        className={`${
+      {dataError && <button className="sync-warning" onClick={()=>setRetryTick(n=>n+1)}>
+        Dados locais em uso. Toque para tentar sincronizar novamente.
+      </button>}
+      <main key={activeTab}
+        className={`page-enter ${
           isFullBleedPage ? 'w-full' : 'max-w-2xl mx-auto'
         } ${mainPaddingClass} ${mainAdditionalTop}`}
       >
@@ -1438,29 +1451,32 @@ function App() {
         isOpen={!!clientToDeleteId}
         onClose={() => setClientToDeleteId(null)}
         onConfirm={confirmDeleteClient}
-        title='Excluir Cliente'
-        message='Tem certeza? Todo o historico de vendas e pagamentos sera perdido.'
+        title="Excluir cliente?"
+        confirmText="Excluir cliente"
+        message={`Remover ${clients.find(c=>c.id===clientToDeleteId)?.name || 'este cliente'} da lista? Você perderá o acesso ao histórico pelo perfil.`}
         isDanger
       />
       <ConfirmModal
         isOpen={!!saleToDeleteId}
         onClose={() => setSaleToDeleteId(null)}
         onConfirm={confirmDeleteSale}
-        title='Excluir Venda'
-        message='Deseja remover este registro de venda?'
+        title='Excluir venda?'
+        confirmText='Excluir venda'
+        message='A venda será retirada do histórico do cliente. Esta ação não pode ser desfeita.'
         isDanger
       />
       <ConfirmModal
         isOpen={!!paymentToDeleteId}
         onClose={() => setPaymentToDeleteId(null)}
         onConfirm={confirmDeletePayment}
-        title='Excluir Pagamento'
-        message='Deseja remover este registro de pagamento?'
+        title='Excluir pagamento?'
+        confirmText='Excluir pagamento'
+        message='O registro será removido do histórico de recebimentos. Esta ação não pode ser desfeita.'
         isDanger
       />
 
       {(isReceiptViewerOpen || isNoteViewerOpen) && <React.Suspense fallback={
-        <div className="fixed inset-0 z-50 grid place-items-center bg-white">Abrindo PDF…</div>
+        <div className="fixed inset-0 z-50 bg-white"><Skeleton/></div>
       }>
       <ReceiptViewer
         open={isReceiptViewerOpen}

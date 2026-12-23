@@ -1,3 +1,4 @@
+import { notify } from '@/components/feedback'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Camera, Phone, Tag, User, X } from 'lucide-react'
@@ -116,7 +117,7 @@ export const NewClientPage: React.FC<NewClientPageProps> = ({
       handleClose()
     } catch (error) {
       console.error('Error saving client', error)
-      alert('Erro ao salvar cliente. Tente novamente.')
+      notify('Erro ao salvar cliente. Tente novamente.')
     } finally {
       setIsLoading(false)
     }

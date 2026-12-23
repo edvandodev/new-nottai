@@ -1,3 +1,4 @@
+import { notify } from './feedback'
 ﻿import React, { useState, useRef, useEffect } from 'react'
 import {
   X,
@@ -78,7 +79,7 @@ const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
 type ConfirmModalProps = {
   isOpen: boolean
   onClose: () => void
-  onConfirm: () => void
+  onConfirm: () => void | Promise<void>
   title: string
   message: string
   confirmText?: string
@@ -96,8 +97,11 @@ export const ConfirmModal = ({
   cancelText = 'Cancelar',
   isDanger = false
 }: ConfirmModalProps) => {
+  const [busy,setBusy] = useState(false)
+  const [error,setError] = useState(false)
+  useEffect(()=>{if(!isOpen) setError(false)},[isOpen])
   return (
-    <Modal isOpen={isOpen} onClose={onClose} title={title}>
+    <Modal isOpen={isOpen} onClose={()=>{if(!busy) onClose()}} title={title}>
       <div className='space-y-6'>
         <div className='flex items-start gap-4'>
           {isDanger && (
@@ -115,9 +119,11 @@ export const ConfirmModal = ({
             {message}
           </p>
         </div>
-        <div className='flex gap-3'>
+        {error && <p role="alert">Não foi possível concluir a exclusão. Tente novamente.</p>}
+        <div className="flex gap-3">
           <button
-            type='button'
+            type="button"
+            disabled={busy}
             onClick={onClose}
             className='flex-1 py-3 px-4 rounded-xl font-semibold transition-colors'
             style={{
@@ -130,9 +136,19 @@ export const ConfirmModal = ({
           </button>
           <button
             type='button'
-            onClick={() => {
-              onConfirm()
-              onClose()
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              setError(false)
+              try {
+                await onConfirm()
+                if (isDanger) notify('Registro excluído.')
+                onClose()
+              } catch {
+                setError(true)
+              } finally {
+                setBusy(false)
+              }
             }}
             className='flex-1 py-3 px-4 rounded-xl font-semibold transition-colors shadow-lg'
             style={{
@@ -143,7 +159,7 @@ export const ConfirmModal = ({
                 : '0 12px 24px -16px rgba(124, 205, 42, 0.55)'
             }}
           >
-            {confirmText}
+            {busy ? 'Aguarde…' : confirmText}
           </button>
         </div>
       </div>
@@ -208,7 +224,7 @@ export const AddClientModal = ({
     }
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     const cleanName = name.trim()
 
     if (!cleanName) {
@@ -227,7 +243,11 @@ export const AddClientModal = ({
       return
     }
 
-    onSave(cleanName, phone, priceType, avatar)
+    try {
+      await onSave(cleanName, phone, priceType, avatar)
+    } catch {
+      setError('Não foi possível salvar o cliente. Confira os dados e tente novamente.')
+    }
   }
 
   const formatCurrency = (val: number) =>
@@ -468,6 +488,8 @@ export const AddSaleModal = ({
       setPriceInput(formatNumberInput(currentPrice || 0))
       setPaymentStatus('PRAZO')
       onClose()
+    } catch {
+      notify('Não foi possível concluir a venda. Confira o histórico antes de tentar novamente.')
     } finally {
       setIsSubmitting(false)
     }

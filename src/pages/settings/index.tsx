@@ -1,3 +1,4 @@
+import { notify } from '@/components/feedback'
 import React, { useEffect, useState } from 'react'
 import { AppUpdate } from '@/components/settings/AppUpdate'
 import {
@@ -779,7 +780,7 @@ export function SettingsPage({
                 await onSignOut()
               } catch (error) {
                 console.error('Falha ao sair', error)
-                alert('N\u00e3o foi poss\u00edvel sair. Tente novamente.')
+                notify('N\u00e3o foi poss\u00edvel sair. Tente novamente.')
               } finally {
                 setIsSigningOut(false)
               }

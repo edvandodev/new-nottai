@@ -39,5 +39,4 @@ body:has(.expense-editor[open]) {overflow:hidden}
 .expense-editor .primary-action {min-height:46px;justify-content:center}
 @media(max-width:370px){
   .cost-card,.cost-hero,.expense-editor {padding:14px}
-  .expense-editor button[aria-pressed] {flex-direction:column;font-size:12px;text-align:center}
 }

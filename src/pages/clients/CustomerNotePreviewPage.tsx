@@ -1,3 +1,4 @@
+import { notify } from '@/components/feedback'
 import React, { useMemo, useState } from 'react'
 import { X, FileText, Clock3, CheckCircle, AlertTriangle } from 'lucide-react'
 import type { Client, Payment, Sale, PriceSettings } from '@/types'
@@ -160,7 +161,7 @@ export const CustomerNotePreviewPage: React.FC<CustomerNotePreviewPageProps> = (
       onPdfReady({ file, clientName: client.name, periodLabel, balance: noteData.balance })
     } catch (error) {
       console.error('Falha ao gerar nota do cliente', error)
-      alert('Não foi possível gerar o PDF da nota.')
+      notify('Não foi possível gerar o PDF da nota.')
     } finally {
       setIsGenerating(false)
     }

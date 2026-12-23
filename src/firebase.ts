@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core'
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager } from 'firebase/firestore'
 import { initializeApp, getApps } from 'firebase/app'
 
 const firebaseConfig = {
@@ -11,6 +13,12 @@ const firebaseConfig = {
 
 export function initFirebase() {
   if (!getApps().length) {
-    initializeApp(firebaseConfig)
+    const app = initializeApp(firebaseConfig)
+    // Android already persists the native Firestore cache.
+    if (!Capacitor.isNativePlatform() && typeof indexedDB !== 'undefined') {
+      initializeFirestore(app, {
+        localCache: persistentLocalCache({tabManager:persistentMultipleTabManager()})
+      })
+    }
   }
 }

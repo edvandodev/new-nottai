@@ -56,3 +56,7 @@
 .bar-track {display:flex;align-items:end;width:65%;height:148px;border-radius:7px;background:#f1f6f3;overflow:hidden}
 .bar-track span {width:100%;background:#a5cabb;border-radius:7px 7px 0 0}
 .chart-plot [aria-pressed=true] .bar-track span {background:var(--accent)}
+
+.chart-choices {display:flex;gap:6px;margin-bottom:12px}
+.chart-choices button {font-size:13px;padding:8px 15px;border-radius:24px;color:var(--muted);background:var(--surface-2)}
+.chart-choices button[aria-pressed=true] {color:white;background:var(--accent)}

@@ -1,6 +1,8 @@
+import { MoneyInput } from '@/components/MoneyInput'
+import { money, parseCents } from '@/services/money'
 import React, { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { AlertTriangle, CheckCircle, DollarSign, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle, X } from 'lucide-react'
 
 type ReceivePaymentModalProps = {
   open: boolean
@@ -18,38 +20,6 @@ const formatCurrency = (value: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
   })
-
-const parseCurrencyInput = (value: string) => {
-  const cleaned = value.replace(/[^\d.,]/g, '')
-  if (!cleaned) return 0
-  const lastComma = cleaned.lastIndexOf(',')
-  const lastDot = cleaned.lastIndexOf('.')
-  const separatorIndex = Math.max(lastComma, lastDot)
-
-  let integerPart = cleaned
-  let fractionalPart = ''
-
-  if (separatorIndex >= 0) {
-    integerPart = cleaned.slice(0, separatorIndex).replace(/[^\d]/g, '')
-    fractionalPart = cleaned.slice(separatorIndex + 1).replace(/[^\d]/g, '')
-  } else {
-    integerPart = cleaned.replace(/[^\d]/g, '')
-  }
-
-  const normalized = fractionalPart ? `${integerPart}.${fractionalPart}` : integerPart
-  const parsed = Number.parseFloat(normalized)
-  return Number.isFinite(parsed) ? parsed : 0
-}
-
-const sanitizeCurrencyInput = (value: string) => {
-  let next = value.replace(/[^\d.,]/g, '')
-  const commaCount = (next.match(/,/g) || []).length
-  if (commaCount > 1) {
-    const parts = next.split(',')
-    next = `${parts[0]},${parts.slice(1).join('')}`
-  }
-  return next
-}
 
 const formatDateForInput = (date = new Date()) => {
   const year = date.getFullYear()
@@ -83,7 +53,7 @@ export const ReceivePaymentModal = ({
   const [error, setError] = useState('')
   const [paymentDateInput, setPaymentDateInput] = useState(formatDateForInput())
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const amountInputRef = useRef<HTMLInputElement>(null)
+
   const modalRef = useRef<HTMLDivElement>(null)
   const titleId = useId()
 
@@ -92,7 +62,7 @@ export const ReceivePaymentModal = ({
       setShouldRender(true)
       setIsVisible(false)
       const nextValue = initialValue ?? totalDue
-      setAmountInput(formatCurrency(Math.max(0, nextValue)))
+      setAmountInput(money(Math.round(Math.max(0, nextValue)*100)))
       setNote('')
       setPaymentDateInput(formatDateForInput())
       setError('')
@@ -145,8 +115,12 @@ export const ReceivePaymentModal = ({
 
   const handleConfirm = async () => {
     if (isSubmitting) return
-    const parsed = parseCurrencyInput(amountInput)
-    const normalized = Math.min(totalDue, Number.isNaN(parsed) ? 0 : parsed)
+    const parsed = parseCents(amountInput)/100
+    const normalized = Math.min(totalDue,parsed)
+    if (Math.round(parsed*100)>Math.round(totalDue*100)) {
+      setError('O valor informado supera o saldo em aberto de '+money(Math.round(totalDue*100))+'.')
+      return
+    }
     if (normalized <= 0) {
       setError('Informe um valor maior que zero.')
       return
@@ -160,6 +134,8 @@ export const ReceivePaymentModal = ({
           : parseDateFromInput(paymentDateInput)
       await onConfirm(normalized, note.trim() || undefined, selectedDate.toISOString())
       onClose()
+    } catch {
+      setError('Não foi possível registrar o pagamento. Confira o saldo e tente novamente.')
     } finally {
       setIsSubmitting(false)
     }
@@ -290,43 +266,8 @@ export const ReceivePaymentModal = ({
               Valor a receber
             </label>
             <div className='relative'>
-              <div className='absolute left-3 top-1/2 -translate-y-1/2 flex items-center gap-2'>
-                <div
-                  className='h-9 w-9 rounded-xl flex items-center justify-center'
-                  style={{
-                    background: 'rgba(124, 205, 42, 0.12)',
-                    color: 'var(--accent)',
-                    border: '1px solid rgba(124, 205, 42, 0.2)'
-                  }}
-                >
-                  <DollarSign size={18} />
-                </div>
-                <span className='text-sm font-semibold' style={{ color: 'var(--muted)' }}>
-                  R$
-                </span>
-              </div>
-              <input
-                ref={amountInputRef}
-                type='text'
-                inputMode='decimal'
-                value={amountInput}
-                onChange={(event) => {
-                  setAmountInput(sanitizeCurrencyInput(event.target.value))
-                  setError('')
-                }}
-                onBlur={() => {
-                  const parsed = parseCurrencyInput(amountInput)
-                  if (amountInput) setAmountInput(formatCurrency(parsed))
-                }}
-                placeholder='0,00'
-                className='w-full h-14 pl-24 pr-4 rounded-2xl text-xl font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-400/60'
-                style={{
-                  background: 'rgba(239, 239, 237, 0.55)',
-                  border: '1px solid var(--border)',
-                  color: 'var(--text)',
-                  caretColor: 'var(--accent)'
-                }}
-              />
+              <MoneyInput aria-label="Valor a receber" className="w-full p-3 rounded-2xl text-lg font-semibold"
+                value={amountInput} onValue={v=>{setAmountInput(v);setError('')}}/>
             </div>
             <p className='text-xs' style={{ color: 'var(--muted)' }}>
               Ajuste o valor caso o pagamento seja parcial.
