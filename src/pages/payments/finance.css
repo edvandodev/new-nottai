@@ -9,20 +9,20 @@
 .cost-tabs {display:flex;background:#e3e4df;border-radius:32px;padding:4px}
 .cost-tabs button {flex:1;border-radius:28px;font-size:14px;font-weight:500;padding:10px;color:#595a54}
 .cost-tabs [aria-pressed=true] {background:#fff;color:#111;box-shadow:0 2px 6px #0000000a}
-.cost-tabs.small {padding:3px;background:#f1f2ed}
-.cost-tabs.small button {font-size:12px;padding:7px 11px}
-.cost-tabs.small [aria-pressed=true] {background:#161713;color:white}
 .cost-hero,.cost-card {border-radius:26px;padding:18px;background:white}
 .cost-hero {
-  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  display:grid;grid-template-columns:minmax(0,1fr) 39%;align-items:center;gap:12px 6px;
   background:radial-gradient(ellipse at bottom left,#ccff69,transparent 70%),linear-gradient(110deg,#a0ee44 10%,#85d431 50%,#39821b 100%);
   font-size:13px;color:#102008;font-weight:500;
 }
 .cost-hero strong {display:block;font-size:clamp(22px,6vw,32px);letter-spacing:-.045em;overflow-wrap:anywhere}
 .cost-hero b {font-size:17px}
-.cost-gauge {width:39%;max-width:154px;flex:none;position:relative;color:white;text-shadow:0 1px 5px #24510a70}
-.cost-gauge div {position:absolute;bottom:3%;width:100%;text-align:center;font-size:clamp(17px,5vw,24px);font-weight:600;line-height:1.1}
-.cost-gauge span {display:block;font-size:11px;font-weight:500}
+.cost-gauge {width:100%;max-width:154px;justify-self:end;position:relative;container-type:inline-size}
+.cost-gauge div {position:absolute;top:47%;width:100%;text-align:center;line-height:1.1}
+.cost-gauge b {font-size:clamp(14px,17cqw,26px);letter-spacing:-.04em}
+.cost-gauge span {display:block;font-size:clamp(10px,9cqw,12px);margin-top:3px}
+.cost-balance {grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;background:#ffffffb8;border-radius:16px;padding:10px 12px}
+.cost-balance b {overflow-wrap:anywhere}
 .cost-card h2,.expense-editor h2 {font-size:16px;font-weight:600;letter-spacing:-.025em}
 .cost-card small {font-size:12px;color:#686962}
 .cost-row {display:flex;align-items:center;width:100%;gap:10px;text-align:left;padding:14px 0;border-bottom:1px solid #eee;font-size:14px}

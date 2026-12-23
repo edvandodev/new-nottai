@@ -1186,7 +1186,7 @@ function App() {
         )
       case 'PAYMENTS':
         return (
-          user && <React.Fragment key={user.uid}><Finance uid={user.uid}>
+          user && <React.Fragment key={user.uid}><Finance uid={user.uid} sales={sales} payments={payments}>
           <PaymentsPage
             payments={payments}
             sales={sales}

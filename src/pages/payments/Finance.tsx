@@ -2,46 +2,46 @@ import React, {useEffect, useRef, useState} from 'react'
 import {ChevronLeft, ChevronRight, Milk, Package, Pill, Plus, Wheat, X} from 'lucide-react'
 import {FirebaseFirestore} from '@capacitor-firebase/firestore'
 import {firestoreService} from '../../services/firestore'
-import {categories, Category, Expense, localDate, money, monthLabel, moveMonth, parseCents, summarize} from './expenses'
+import {annualExpenses, categories, Category, Expense, localDate, monthlyBalance, money, monthLabel, moveMonth, parseCents, summarize} from './expenses'
+import type { Payment, Sale } from '@/types'
+import { getMonthlyTotals, mergeSales } from '../reports/sales'
 import './finance.css'
 
 const icons = {feed:Wheat, medicine:Pill, milking:Milk, other:Package}
 const keys = Object.keys(categories) as Category[]
 
 function Trend({items,month}:{items:Expense[],month:string}) {
-  const [feed,setFeed] = useState(true)
-  const [active,setActive] = useState(5)
-  const series = Array.from({length:6},(_,i)=>{
-    const key = moveMonth(month,i-5)
-    const summary = summarize(items,key)
-    return {key,value:feed ? summary.byCategory.feed : summary.total}
-  })
+  const year = month.slice(0,4)
+  const [active,setActive] = useState(Number(month.slice(5))-1)
+  const series = annualExpenses(items,year)
+  const total = series.reduce((sum,p)=>sum+p.value,0)
   const peak = Math.max(...series.map(p=>p.value))
-  const points = series.map((p,i)=>({...p,x:25+i*50,y:92-76*p.value/(peak||1)}))
-  const path = points.map(({x,y},i)=>i ? 'C'+(x-25)+' '+points[i-1].y+' '+(x-25)+' '+y+' '+x+' '+y : 'M'+x+' '+y).join(' ')
+  const step = 300 / series.length
+  const points = series.map((p,i)=>({...p,x:(i+0.5)*step,y:92-76*p.value/(peak||1)}))
+  const path = points.map(({x,y},i)=>{
+    const mid = x-step/2
+    return i ? `C${mid} ${points[i-1].y} ${mid} ${y} ${x} ${y}` : `M${x} ${y}`
+  }).join(' ')
   const selected = points[active]
   return <section className="cost-card">
     <div className="section-heading">
-      <h2>Últimos 6 meses</h2>
-      <div className="cost-tabs small">
-        <button aria-pressed={feed} onClick={()=>setFeed(true)}>Ração</button>
-        <button aria-pressed={!feed} onClick={()=>setFeed(false)}>Total</button>
-      </div>
+      <h2>Despesas de {year}</h2>
+      <strong className="text-sm">{money(total)}</strong>
     </div>
     {peak ? <>
-      <div className="mt-3" aria-live="polite"><strong className="text-2xl font-medium">{money(selected.value)}</strong> <small>{monthLabel(selected.key)}</small></div>
+      <div className="mt-3" aria-live="polite"><strong className="text-2xl font-medium">{money(selected.value)}</strong> <small>{monthLabel(selected.key).split(' ')[0]}</small></div>
       <div className="relative">
         <svg viewBox="0 0 300 105" width="100%" aria-hidden>
           <path d={'M0 '+selected.y+' H300 M'+selected.x+' '+selected.y+' V100'} stroke="#bcc1b8" strokeDasharray="2 3"/>
           <path d={path} fill="none" stroke="#181915" strokeWidth="1.65"/>
           {points.map(({key,x,y},i)=><circle key={key} cx={x} cy={y} r={i===active?5:2.5} fill={i===active?'#adff40':'#161713'} stroke={i===active?'#448522':'none'}/>)}
         </svg>
-        <div className="absolute inset-0 flex">
-          {points.map(({key,value},i)=><button className="flex-1" key={key} aria-label={monthLabel(key)+' '+money(value)} aria-pressed={active===i} onClick={()=>setActive(i)}/>)}
+        <div className="absolute inset-0 grid grid-cols-12">
+          {points.map(({key,value},i)=><button className="flex items-end justify-center text-[10px] text-neutral-500 aria-pressed:font-bold aria-pressed:text-black" key={key} aria-label={monthLabel(key)+' '+money(value)} aria-pressed={active===i} onClick={()=>setActive(i)}>{monthLabel(key).slice(0,3)}</button>)}
         </div>
+        <div className="h-5" aria-hidden/>
       </div>
-      <div className="flex text-xs">{points.map(({key},i)=><button className={'flex-1 py-1 '+(i===active?'font-bold':'text-neutral-500')} key={key} onClick={()=>setActive(i)}>{monthLabel(key).slice(0,3)}</button>)}</div>
-    </> : <p className="text-sm mt-4 text-neutral-500">Sem lançamentos {feed?'de ração ':''}nesse período.</p>}
+    </> : <p className="text-sm mt-4 text-neutral-500">Sem despesas registradas em {year}.</p>}
   </section>
 }
 
@@ -49,7 +49,7 @@ function Editor({initial,close,save}:{initial:Expense,close:()=>void,save:(item:
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(()=>{ref.current?.showModal()},[])
   const [item,setItem] = useState(initial)
-  const [amount,setAmount] = useState(initial.cents?(initial.cents/100).toFixed(2).replace('.',','):'')
+  const [amount,setAmount] = useState(initial.cents?money(initial.cents):'')
   const [remove,setRemove] = useState(false)
   const cents = parseCents(amount)
   return <dialog ref={ref} className="expense-editor" aria-labelledby="expense-title" onClose={close}>
@@ -68,8 +68,17 @@ function Editor({initial,close,save}:{initial:Expense,close:()=>void,save:(item:
           return <button key={key} type="button" aria-pressed={item.category===key} onClick={()=>setItem({...item,category:key})}><Icon size={18}/>{categories[key]}</button>
         })}
       </div>
-      <label>Valor total da nota (R$)
-        <input required inputMode="decimal" placeholder="0,00" value={amount} onChange={e=>setAmount(e.target.value)}/>
+      <label>Valor total da nota
+        <input required inputMode="decimal" placeholder="R$ 0,00" value={amount}
+          onFocus={e=>{
+            if (cents) {
+              setAmount((cents/100).toFixed(2).replace(/\.00$/, '').replace('.', ','))
+              const field = e.currentTarget
+              requestAnimationFrame(()=>field.select())
+            }
+          }}
+          onChange={e=>setAmount(e.target.value)}
+          onBlur={()=>{if(cents) setAmount(money(cents))}}/>
       </label>
       {amount && !cents && <p role="alert" className="text-red-700 text-xs">Informe um valor positivo, como 1.250,50.</p>}
       <label>Data<input type="date" required min="1000-01-01" max="9999-12-31" value={item.date} onChange={e=>setItem({...item,date:e.target.value})}/></label>
@@ -82,7 +91,7 @@ function Editor({initial,close,save}:{initial:Expense,close:()=>void,save:(item:
   </dialog>
 }
 
-export function Finance({uid,children}:{uid:string,children:React.ReactNode}) {
+export function Finance({uid,sales,payments,children}:{uid:string,sales:Sale[],payments:Payment[],children:React.ReactNode}) {
   const today=localDate(new Date())
   const [month,setMonth]=useState(today.slice(0,7))
   const [costs,setCosts]=useState(true)
@@ -121,8 +130,15 @@ export function Finance({uid,children}:{uid:string,children:React.ReactNode}) {
     const write=remove ? firestoreService.deleteDoc(ref) : firestoreService.setDoc(ref,{...item,id},false)
     write.catch(()=>setWriteError(true)).finally(()=>setPending(n=>n-1))
   }
-  const {rows,byCategory,total,share}=summarize(items||[],month)
-  const angle=Math.PI*(share||0)
+  const {rows,total}=summarize(items||[],month)
+  const [year,monthNumber] = month.split('-').map(Number)
+  const months = React.useMemo(
+    () => getMonthlyTotals(mergeSales(sales, payments), year),
+    [sales, payments, year]
+  )
+  const revenue = Math.round(months[monthNumber-1].totalValue * 100)
+  const {balance, margin, spent} = monthlyBalance(revenue, total)
+  const marginText = margin === null ? '—' : margin.toLocaleString('pt-BR', {style:'percent', maximumFractionDigits:1})
   return <div className="finance" data-theme="flat-lime">
     <div className="page-heading">
       <h1>Financeiro</h1>
@@ -142,19 +158,33 @@ export function Finance({uid,children}:{uid:string,children:React.ReactNode}) {
       </div>
       {failed ? <button onClick={()=>{setFailed(false);setRetry(n=>n+1)}}>Falha ao carregar gastos. Tentar novamente</button> : !items ? <p>Carregando gastos…</p> : <>
         <section className="cost-hero">
-          <div className="min-w-0"><span>Gastos do mês</span><strong>{money(total)}</strong>
-            <div className="mt-4 flex gap-1 items-center"><Wheat size={16}/> Ração</div>
-            <b>{money(byCategory.feed)}</b>
+          <div className="min-w-0">
+            <span>Faturamento do mês</span>
+            <strong>{money(revenue)}</strong>
+            <div className="mt-3 flex items-center gap-1.5">
+              <span aria-hidden className="w-2.5 h-2.5 rounded-full" style={{background:balance<0?'#9d2920':'#172610'}}/>
+              Gastos do mês
+            </div>
+            <b>{money(total)}</b>
           </div>
-          <div className="cost-gauge">
-            <svg viewBox="0 0 120 67" width="100%" aria-hidden>
-              <path d="M6 61 A54 54 0 0 1 114 61" stroke="#ffffff55" strokeWidth="5" fill="none" strokeLinecap="round"/>
-              {share!==null && <>
-                <path d="M6 61 A54 54 0 0 1 114 61" stroke="white" strokeWidth="5" fill="none" pathLength="1" strokeDasharray={share+' 1'} strokeLinecap="round"/>
-                <circle cx={60-54*Math.cos(angle)} cy={61-54*Math.sin(angle)} r="4.5" fill="#539d22" stroke="white" strokeWidth="2"/>
-              </>}
+          <div className="cost-gauge" role="img" aria-label={
+            margin === null ? 'Sem faturamento para calcular a margem' :
+            'Gastos de '+money(total)+' sobre '+money(revenue)+'. Margem estimada de '+marginText
+          }>
+            <svg viewBox="0 0 120 68" width="100%" aria-hidden>
+              <g fill="none" strokeWidth="7" strokeLinecap="round">
+                <path d="M6 61 A54 54 0 0 1 114 61" stroke="#ffffff95"/>
+                {spent > 0 && <path d="M6 61 A54 54 0 0 1 114 61" stroke={balance<0?'#9d2920':'#172610'}
+                  pathLength="1" strokeDasharray={spent+' 1'}/>}
+              </g>
+              <circle cx={60-54*Math.cos(Math.PI*spent)} cy={61-54*Math.sin(Math.PI*spent)}
+                r="5" stroke="white" strokeWidth="2" fill={balance<0?'#9d2920':'#172610'}/>
             </svg>
-            <div>{share===null?'—':Math.round(share*100)+'%'}<span>em ração</span></div>
+            <div><b>{marginText}</b><span>Margem estimada</span></div>
+          </div>
+          <div className="cost-balance">
+            <span>{balance<0?'Prejuízo estimado':'Saldo estimado'}</span>
+            <b>{money(balance)}</b>
           </div>
         </section>
         <React.Fragment key={month}><Trend month={month} items={items}/></React.Fragment>

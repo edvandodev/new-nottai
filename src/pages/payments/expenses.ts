@@ -14,7 +14,7 @@ export type Expense = {
 }
 
 export function parseCents(value: string) {
-  const input = value.trim()
+  const input = value.trim().replace(/^R\$\s*/, '')
   if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?$/.test(input) && !/^\d+\.\d{1,2}$/.test(input)) return 0
   const normalized = /^\d+\.\d{1,2}$/.test(input) ? input : input.replaceAll('.', '').replace(',', '.')
   const cents = Math.round(Number(normalized) * 100)
@@ -37,11 +37,26 @@ export function monthLabel(month: string) {
 }
 export function summarize(items: Expense[], month: string) {
   const rows = items.filter(e=>e.date.slice(0,7)===month).sort((a,b)=>b.date.localeCompare(a.date))
-  const byCategory = {feed:0,medicine:0,milking:0,other:0}
-  let total = 0
-  for (const item of rows) {
-    byCategory[item.category] += item.cents
-    total += item.cents
+  return {rows, total: rows.reduce((sum,item)=>sum+item.cents,0)}
+}
+
+export function annualExpenses(items: Expense[], year: string) {
+  const months = Array.from({length:12}, (_,i)=>({
+    key: year+'-'+String(i+1).padStart(2,'0'),
+    value: 0
+  }))
+  for (const item of items) {
+    const month = months[Number(item.date.slice(5,7))-1]
+    if (month && month.key === item.date.slice(0,7)) month.value += item.cents
   }
-  return {rows,byCategory,total,share:total ? byCategory.feed/total : null}
+  return months
+}
+
+export function monthlyBalance(revenue: number, expenses: number) {
+  const balance = revenue - expenses
+  return {
+    balance,
+    margin: revenue > 0 ? balance / revenue : null,
+    spent: revenue > 0 ? Math.min(expenses / revenue, 1) : expenses ? 1 : 0
+  }
 }
